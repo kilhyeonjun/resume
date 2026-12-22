@@ -1,0 +1,19 @@
+---
+// 고치기 전을 100으로 놓은 비율만 그린다. 실제 값처럼 보이지 않게 숫자도 비율로 적는다.
+interface Props {
+  title?: string;
+  rows: { label: string; left: number; done?: boolean }[];
+  note: string;
+}
+const { title, rows, note } = Astro.props;
+---
+
+<div class="bars">
+  {title && <h3>{title}</h3>}
+  <ul>
+    {rows.map(({ label, left, done }) => (
+      <li class:list={{ pre: left === 100, post: done }}><span>{label}</span><i><u style={`width:${left}%`}></u></i><b>{left === 100 ? '100' : `약\u00a0${left}`}</b></li>
+    ))}
+  </ul>
+  <p class="note">{note}</p>
+</div>

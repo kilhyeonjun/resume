@@ -1,0 +1,25 @@
+---
+import type { Flow } from '../content';
+
+interface Props {
+  flow: Flow;
+}
+const { flow } = Astro.props;
+// 첫 줄은 앞 단계, 마지막 줄은 뒤 단계다.
+const stage = (row: number, column: number) => (column ? undefined : row === 0 ? flow.first : row === flow.rows.length - 1 ? flow.second : undefined);
+---
+
+<div>
+  <h3>{flow.title}</h3>
+  <div class="flow">
+    {flow.rows.map((row, i) => (
+      <div class="r">
+        {row.map((node, j) => (
+          <div class:list={['n', { rt: node.right, dn: node.down }]}>
+            {stage(i, j) && <span class="stage">{stage(i, j)}</span>}{node.via && <span class="via">{node.via}</span>}<b>{node.name}</b><span>{node.text}</span>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

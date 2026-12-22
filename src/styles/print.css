@@ -1,9 +1,21 @@
-@page  {
+/* 첫 화면을 인쇄하면 화면 대신 이력서가 나온다. resume.pdf도 이 모양으로 만든다. */
+.print {
+  display: none;
+}
+@media print {
+  body:has(> .print) > *:not(.print) {
+    display: none !important;
+  }
+  .print {
+    display: block;
+  }
+}
+@page {
   size: A4;
   margin: 14mm 15mm 13mm;
 }
 .rs {
-  color: #1d1418;
+  color: #14171c;
   font-size: 10.4pt;
   line-height: 1.58;
   word-break: keep-all;
@@ -43,17 +55,18 @@
 .rs-points {
   margin-top: 6pt !important;
 }
+/* 제목과 설명이 더 벌어지면 PDF에서 두 단으로 읽혀 제목끼리, 설명끼리 묶인다. */
 .rs-points div {
   display: flex;
-  gap: 10pt;
+  gap: 7pt;
   padding: 1.6pt 0;
-  border-top: .5pt solid #cfc6ca;
+  border-top: .5pt solid #c9cdd5;
 }
 .rs-points div:last-child {
-  border-bottom: .5pt solid #cfc6ca;
+  border-bottom: .5pt solid #c9cdd5;
 }
 .rs-points dt {
-  width: 62pt;
+  width: 52pt;
   font-weight: 750;
   flex: none;
 }
@@ -77,7 +90,7 @@
 }
 .rs-when,
 .rs-about {
-  color: #5b4d53;
+  color: #525965;
   font-size: 9pt;
   break-after: avoid;
 }
@@ -91,7 +104,7 @@
 }
 .rs-work h4 span {
   font-weight: 430;
-  color: #5b4d53;
+  color: #525965;
   font-size: 9pt;
   margin-left: 4pt;
 }
@@ -102,7 +115,10 @@
 .rs-work dt {
   flex: none;
   width: 29pt;
-  color: #5b4d53;
+  color: #525965;
+}
+.rs-work .wide dt {
+  width: 68pt;
 }
 .rs ul {
   list-style: none;

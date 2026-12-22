@@ -1,0 +1,65 @@
+<svg viewBox="0 0 592 318" aria-hidden="true">
+<text x="0" y="14" font-size="13" text-anchor="start" class="ax">보낼 때</text>
+<rect class="nd" x="1" y="72" width="104" height="54" rx="4"/>
+<text x="53" y="103.7" font-size="13" text-anchor="middle" class="nt">메시지 접수</text>
+<g data-n="1">
+<path class="ed on" d="M108 99L160 99"/>
+<path class="hd on" d="M166 99L160 102.6L160 95.4Z"/>
+<rect class="grp" x="168" y="30" width="206" height="140" rx="6"/>
+<rect class="nd chg-l" x="178" y="64" width="186" height="25" rx="3"/>
+<text x="190" y="81" font-size="12" text-anchor="start" class="nt">가</text>
+<rect class="pk on" x="350" y="72.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="337" y="72.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="324" y="72.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="311" y="72.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="298" y="72.5" width="8" height="8" rx="1"/>
+<rect class="nd chg-l" x="178" y="96" width="186" height="25" rx="3"/>
+<text x="190" y="113" font-size="12" text-anchor="start" class="nt">나</text>
+<rect class="pk on" x="350" y="104.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="337" y="104.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="324" y="104.5" width="8" height="8" rx="1"/>
+<rect class="nd chg-l" x="178" y="128" width="186" height="25" rx="3"/>
+<text x="190" y="145" font-size="12" text-anchor="start" class="nt">다</text>
+<rect class="pk on" x="350" y="136.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="337" y="136.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="324" y="136.5" width="8" height="8" rx="1"/>
+<rect class="pk on" x="311" y="136.5" width="8" height="8" rx="1"/>
+<text x="180" y="53" font-size="13" text-anchor="start" class="nt b">대기 로그</text>
+<text x="362" y="53" font-size="12" text-anchor="end" class="mut">Valkey</text>
+</g>
+<g data-n="2">
+<path class="ed on" d="M377 99L446 99"/>
+<path class="hd on" d="M452 99L446 102.6L446 95.4Z"/>
+<text x="414" y="89" font-size="12" text-anchor="middle" class="on">묶어서 저장</text>
+</g>
+<rect class="nd" x="455" y="58" width="136" height="82" rx="4"/>
+<text x="523" y="95" font-size="13" text-anchor="middle" class="nt b">저장된 이력</text>
+<text x="523" y="115" font-size="12" text-anchor="middle" class="mut">DynamoDB</text>
+<path class="dv" d="M0 200H592"/>
+<text x="0" y="222" font-size="13" text-anchor="start" class="ax">읽을 때</text>
+<g data-n="4">
+<path class="ed on" d="M271 173L271 248"/>
+<path class="hd on" d="M271 254L267.4 248L274.6 248Z"/>
+<path class="ed" d="M523 143V276H400"/>
+<path class="hd" d="M394 276l6 -3.6v7.2Z"/>
+<rect class="nd chg" x="168" y="257" width="224" height="44" rx="4"/>
+<text x="280" y="283.7" font-size="13" text-anchor="middle" class="nt chg">최근 대화 조회</text>
+<text x="281" y="240" font-size="12" text-anchor="start" class="mut">대기 중인 메시지</text>
+</g>
+<g data-n="1" class="coo">
+<circle cx="168" cy="30" r="10"/>
+<text x="168" y="34.3" font-size="12" text-anchor="middle">1</text>
+</g>
+<g data-n="2" class="coo">
+<circle cx="414" cy="112" r="10"/>
+<text x="414" y="116.3" font-size="12" text-anchor="middle">2</text>
+</g>
+<g data-n="3" class="coo">
+<circle cx="374" cy="30" r="10"/>
+<text x="374" y="34.3" font-size="12" text-anchor="middle">3</text>
+</g>
+<g data-n="4" class="coo">
+<circle cx="168" cy="257" r="10"/>
+<text x="168" y="261.3" font-size="12" text-anchor="middle">4</text>
+</g>
+</svg>

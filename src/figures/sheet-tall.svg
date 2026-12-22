@@ -1,0 +1,55 @@
+<svg viewBox="0 0 326 356" aria-hidden="true">
+<path class="life" d="M38 36V356"/>
+<rect class="nd" x="1" y="1" width="74" height="34" rx="4"/>
+<text x="38" y="22.7" font-size="13" text-anchor="middle" class="nt">기획자</text>
+<path class="life" d="M163 36V356"/>
+<rect class="nd" x="126" y="1" width="74" height="34" rx="4"/>
+<text x="163" y="22.7" font-size="13" text-anchor="middle" class="nt">서버</text>
+<path class="life" d="M288 36V356"/>
+<rect class="nd" x="251" y="1" width="74" height="34" rx="4"/>
+<text x="288" y="22.7" font-size="13" text-anchor="middle" class="nt">운영자</text>
+<g data-n="1">
+<path class="ed" d="M158 78L47 78"/>
+<path class="hd" d="M41 78L47 74.4L47 81.6Z"/>
+<rect class="bgp" x="65.5" y="58" width="69.9" height="16"/>
+<text x="100.5" y="70" font-size="12" text-anchor="middle" class="mut">읽기, 시각 1</text>
+<path class="ed" d="M168 78L279 78"/>
+<path class="hd" d="M285 78L279 81.6L279 74.4Z"/>
+<rect class="bgp" x="190.5" y="58" width="69.9" height="16"/>
+<text x="225.5" y="70" font-size="12" text-anchor="middle" class="mut">읽기, 시각 1</text>
+</g>
+<path class="ed" d="M41 136L117 136"/>
+<path class="hd" d="M123 136L117 139.6L117 132.4Z"/>
+<rect class="bgp" x="55" y="116" width="55" height="16"/>
+<text x="82.5" y="128" font-size="12" text-anchor="middle" class="mut">가격 저장</text>
+<rect class="nd" x="125" y="120" width="76" height="32" rx="4"/>
+<text x="163" y="140.3" font-size="12" text-anchor="middle" class="nt">시각 2</text>
+<g data-n="2">
+<path class="ed on" d="M285 206L174 206"/>
+<path class="hd on" d="M168 206L174 202.4L174 209.6Z"/>
+<rect class="bgp" x="177.8" y="186" width="95.4" height="16"/>
+<text x="225.5" y="198" font-size="12" text-anchor="middle" class="on">수량 저장, 시각 1</text>
+</g>
+<g data-n="3">
+<rect class="nd chg" x="111" y="228" width="104" height="38" rx="4"/>
+<text x="163" y="251.3" font-size="12" text-anchor="middle" class="nt chg">1과 2가 다름</text>
+<path class="ed on" d="M168 306L279 306"/>
+<path class="hd on" d="M285 306L279 309.6L279 302.4Z"/>
+<rect class="bgp" x="181.4" y="286" width="88.2" height="16"/>
+<text x="225.5" y="298" font-size="12" text-anchor="middle" class="on b">409, 저장 안 함</text>
+</g>
+<path class="ed" d="M163 266V306"/>
+<text x="0" y="334" font-size="12" text-anchor="start" class="nt b">가격 남음</text>
+<g data-n="1" class="coo">
+<circle cx="163" cy="78" r="10"/>
+<text x="163" y="82.3" font-size="12" text-anchor="middle">1</text>
+</g>
+<g data-n="2" class="coo">
+<circle cx="163" cy="206" r="10"/>
+<text x="163" y="210.3" font-size="12" text-anchor="middle">2</text>
+</g>
+<g data-n="3" class="coo">
+<circle cx="111" cy="228" r="10"/>
+<text x="111" y="232.3" font-size="12" text-anchor="middle">3</text>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  /** 고치기 전이 한 칸일 때 고친 뒤의 양. "약 26배" */
+  value: string;
+}
+const { value } = Astro.props;
+const count = Number(value.match(/\d+/)![0]);
+---
+
+<div class="cells" role="img" aria-label={`고치기 전이 한 칸이면 고친 뒤는 ${value}인 ${count}칸이다.`}>
+  <p><span>전</span><i></i></p>
+  <p class="done"><span>후</span><em>{Array.from({ length: count }, () => <i></i>)}</em></p>
+</div>

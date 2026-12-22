@@ -8,9 +8,11 @@ https://career.kilpenguin.com/ 의 소스입니다. Astro로 만든 정적 사�
   - 업무는 `jobs[].works[]`에 하나씩 있습니다. `id`는 바꾸지 않습니다.
   - 수치는 업무의 `metric`에만 적고, 글에서는 `{value}`처럼 이름으로 가져다 씁니다.
 - `src/pages/index.astro`: 첫 화면, 대표 사례, 경력. 이 화면을 인쇄하면 이력서가 나옵니다.
-- `src/pages/portfolio/`: 전체 사례와 개인 작업
-- `src/components/SiteHeader.astro`: 블로그와 똑같이 쓰는 헤더. 메뉴와 스타일까지 이 파일 하나에 있으며, 고치면 블로그 저장소의 같은 파일도 바꿉니다.
-- `src/components/`: 사례, 도식, 체험 세 가지, 이력서
+- `src/pages/portfolio/index.astro`: 전체 사례 표, 회사에서 한 일, 개인 작업
+- `src/styles/theme.css`, `src/components/SiteHeader.astro`: 블로그와 똑같이 쓰는 테마, 머리글, 목차. 고치면 블로그 저장소의 같은 파일도 바꿉니다.
+- `src/styles/site.css`, `src/styles/print.css`: 이 사이트에서만 쓰는 모양과 인쇄용 이력서
+- `src/components/`: 사례, 그림, 체험 두 가지, 이력서
+- `src/figures/draw.mjs`: 원고의 `figure`로 전후 그림을 그립니다. 이름 앞의 `!`는 막힌 곳, `*`는 바꾼 곳입니다. 같은 폴더의 SVG는 직접 그린 그림입니다.
 - `scripts/build-documents.ts`: 빌드한 첫 화면에서 `resume.pdf`, 미리 보기 그림, 공유 그림을 만듭니다.
 - `astro.config.mjs`: 예전 주소를 새 화면으로 보내는 표
 
@@ -34,4 +36,4 @@ https://career.kilpenguin.com/ 의 소스입니다. Astro로 만든 정적 사�
 
 ## 글꼴
 
-[Asta Sans](https://github.com/42dot/Asta-Sans)를 직접 제공합니다. 라이선스는 [OFL](public/fonts/OFL.txt)입니다.
+[Wanted Sans](https://github.com/wanteddev/wanted-sans)와 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)를 직접 제공합니다. 상용 한글 2,350자와 라틴 문자, 기호만 담았고 여기 없는 글자는 기기 글꼴로 나옵니다. 라이선스는 [Wanted Sans OFL](public/fonts/OFL-wantedsans.txt), [JetBrains Mono OFL](public/fonts/OFL-jetbrainsmono.txt)입니다.

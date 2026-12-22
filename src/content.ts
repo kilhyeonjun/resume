@@ -10,24 +10,36 @@ export interface FlowNode {
   /** 아래 칸으로 가는 화살표 */
   down?: boolean;
 }
-/** 세 줄 도식. 가운데 줄은 두 색면이 겹치는 자리라 양쪽이 함께 쓰는 것을 둔다. */
 export interface Flow {
   title: string;
   first: string;
   second: string;
   rows: FlowNode[][];
 }
+/** 전후 구조 그림. 자료 형식은 figures/draw.mjs를 따른다. */
+export interface Graph {
+  alt: string;
+  cap?: string;
+  before: { title: string; layers: string[][]; edges: string[][] };
+  after: { title: string; layers: string[][]; edges: string[][] };
+}
 interface CaseStudy {
+  figure: Graph;
+  /** 목차에 쓰는 짧은 이름과 옆에 붙는 결과 */
   tab: string;
+  mark: string;
   title: string;
   struck?: { before: string; wrong: string; right: string; after: string };
   result: string;
-  metric: string;
+  metricName: string;
   env: string;
   role: string;
   situation: string;
   musts: string[];
-  flow?: Flow;
+  /** 문장에서 그림과 같은 번호를 붙일 구절. 순서가 번호다. */
+  numbered: string[];
+  /** 직접 그린 그림(figures/<id>-wide.svg, <id>-tall.svg)의 제목과 설명 */
+  drawing?: { title: string; alt: string; cap?: string };
   options: { name: string; note: string; chosen: boolean }[];
   why: string;
   fixes?: { before: string; after: string }[];
@@ -35,13 +47,18 @@ interface CaseStudy {
   cost: string;
   limit: string;
   redo: string;
-  guesses?: { label: string; kind: string; left: number; bar: string; say: string }[];
+  posts: { label: string; url: string }[];
+}
+/** 전체 사례 표에 싣는 말 */
+interface Row {
+  changed: string;
+  proof: string;
 }
 interface Change {
+  figure: Graph;
+  row: Row;
   title: string;
   when: string;
-  before: string[];
-  after: string[][];
   text: string;
   result: string;
   limit: string;
@@ -58,10 +75,13 @@ interface Work {
   /** 이력서에 한 줄로 싣는 글 */
   line?: string;
   link?: { label: string; url: string };
-  home?: { title: string; how: string; result: string; env: string };
+  home?: { title: string; how: string; result: string; env: string; measure: string; outcomes?: { when: string; then: string; changed?: boolean }[] };
   point?: { label: string; text: string };
   case?: CaseStudy;
   change?: Change;
+  /** 대표 사례는 아니지만 그림과 함께 보여 줄 업무 */
+  row?: Row;
+  figure?: Graph;
 }
 interface Job {
   id: string;
@@ -85,6 +105,7 @@ export interface OtherWork {
   limit: string;
   stack: string;
   links: { label: string; url: string }[];
+  figure: Graph;
   flow?: Flow;
   shots?: { src: string; alt: string; text: string }[];
 }
@@ -114,10 +135,74 @@ const pick = <Key extends keyof Work>(ids: string[], key: Key) =>
     return { id, ...(part as NonNullable<Work[Key]> & object) };
   });
 
-export const soloWorks = pick(content.solo.works, 'home');
+/** 줄어든 비율은 metric에서만 읽어, 고치기 전을 100으로 놓았을 때 남은 양으로 바꾼다. */
+function bars({ id, metric }: Work) {
+  const left = (cut: string) => 100 - Number(cut.match(/\d+/)![0]);
+  if (id === 'chat') {
+    return {
+      title: '남은 접수 응답 시간(p95)',
+      rows: [{ label: '노드를 나누기 전', left: 100 }, { label: '나눈 뒤', left: left(metric!.value), done: true }],
+      note: '고치기 전을 100으로 놓은 비율입니다.',
+    };
+  }
+  if (id === 'agg') {
+    return {
+      title: '남은 실행 시간(중앙값)',
+      rows: [
+        { label: '고치기 전', left: 100 },
+        { label: '쓰기를 나눈 뒤', left: left(metric!.firstTry) },
+        { label: '조회를 고친 뒤', left: left(metric!.median), done: true },
+      ],
+      note: '고치기 전을 100으로 놓은 비율입니다. 조회를 고칠 때 행 생성의 병렬 처리도 함께 넣었습니다.',
+    };
+  }
+}
+
+/** 문단에서 구절을 차례로 찾아 번호를 붙인다. 문장을 고쳐 구절이 사라지면 빌드를 멈춘다. */
+export function numbered(paragraphs: string[], phrases: string[]) {
+  let n = 0;
+  const parts = paragraphs.map((text) => {
+    const out: { text: string; n?: number }[] = [];
+    for (let at; n < phrases.length && (at = text.indexOf(phrases[n])) >= 0; ) {
+      const phrase = phrases[n++];
+      out.push({ text: text.slice(0, at) }, { text: phrase, n });
+      text = text.slice(at + phrase.length);
+    }
+    out.push({ text });
+    return out;
+  });
+  if (n < phrases.length) throw new Error(`문장에 없는 구절입니다: ${phrases[n]}`);
+  return parts;
+}
+
 export const points = pick(content.points, 'point');
-export const cases = pick(content.solo.works, 'case');
+const homes = pick(content.featured.works, 'home');
+export const cases = pick(content.featured.works, 'case').map((item, i) => {
+  const work = works.find(({ id }) => id === item.id)!;
+  return { ...item, home: homes[i], metric: work.metric, bars: bars(work), short: work.short! };
+});
 export const [lead] = pick(['lead'], 'change');
 export type Case = (typeof cases)[number];
+
+// 왼쪽 목차. 두 화면이 함께 쓰고, 개인 작업 이름은 포트폴리오에서만 펼친다.
+export const resumeToc = [
+  { href: '/#top', label: '세 사례 비교' },
+  ...cases.map((item) => ({ href: `/#${item.id}`, label: item.tab, note: item.mark })),
+  { href: '/#lead', label: '배포 절차' },
+  { href: '/#career', label: '경력' },
+  { href: '/#skills', label: '기술과 학력' },
+  { href: '/#pub', label: '공개 활동' },
+];
+export const portfolioToc = [
+  { href: '/portfolio/#top', label: '전체 표' },
+  { href: '/portfolio/#cases', label: content.featured.title, note: cases.length + 1 },
+  { href: '/portfolio/#company', label: '회사에서 한 일' },
+  {
+    href: '/portfolio/#others',
+    label: '그 밖의 작업',
+    note: content.others.length,
+    items: content.others.map((work) => ({ href: `/portfolio/#${work.slug}`, label: work.name })),
+  },
+];
 
 export const siteTitle = `${content.person.name} · ${content.person.role}`;

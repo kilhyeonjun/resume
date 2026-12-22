@@ -20,7 +20,7 @@ const published = [
   ...['resume-hr', 'resume-ats', 'career-detail', 'portfolio'].flatMap((name) => [`/pdf/${name}-ko.pdf`, `/pdf/${name}-en.pdf`]),
 ];
 
-const { person, jobs, skills, education, certificates, activities } = JSON.parse(await readFile(new URL('../src/content.json', import.meta.url), 'utf8'));
+const { person, jobs, skills, education, certificates, activities, others } = JSON.parse(await readFile(new URL('../src/content.json', import.meta.url), 'utf8'));
 const required = [
   person.name, person.location, person.email, education, certificates,
   ...skills.map((skill) => skill.text),
@@ -56,6 +56,21 @@ test('첫 화면에 회사, 직책, 기간, 기술, 학력, 자격, 공개 활�
   const text = squash(screen.slice(screen.indexOf('<body')).replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, ''));
   for (const item of required) assert.ok(text.includes(squash(item)), item);
   for (const { url } of activities) assert.ok(screen.includes(`href="${url}"`), url);
+});
+
+test('개인 작업의 옛 상세 주소는 같은 내용이 모두 있는 자리로 이어진다', async () => {
+  const html = await readFile(fileOf('/portfolio/'), 'utf8');
+  for (const work of others) {
+    assert.match(await readFile(fileOf(`/portfolio/${work.slug}/`), 'utf8'), new RegExp(`url=/portfolio/#${work.slug}"`));
+    const part = html.slice(html.indexOf(`id="${work.slug}"`)).split('</article>')[0];
+    const text = squash(part.replace(/<[^>]+>/g, ''));
+    const flow = work.flow ? [work.flow.title, work.flow.first, work.flow.second, ...work.flow.rows.flat().flatMap((node) => [node.name, node.text, node.via ?? ''])] : [];
+    const { title, name, role, summary, situation, choices, checked, limit, stack, links, shots = [] } = work;
+    for (const item of [title, name, role, summary, situation, ...choices, checked, limit, stack, ...flow, ...shots.map((shot) => shot.text)]) {
+      assert.ok(text.includes(squash(item)), `${name}: ${item}`);
+    }
+    for (const src of [...links.map((link) => link.url), ...shots.map((shot) => shot.src)]) assert.ok(part.includes(`"${src}"`), `${name}: ${src}`);
+  }
 });
 
 test('이력서 PDF에서 회사, 직책, 기간이 이 순서로 이어 읽힌다', async () => {

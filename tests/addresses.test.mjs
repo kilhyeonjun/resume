@@ -16,6 +16,7 @@ const portfolio = [
 ].map((slug) => `/portfolio/${slug}/`);
 const pages = ['/', '/portfolio/', '/resume-print/', '/resume-ats/', '/experience-print/', '/portfolio-print/', ...experience, ...portfolio];
 const published = [
+  '/career/', '/career.pdf',
   ...pages, ...pages.map((path) => `/en${path}`), '/og-image/', '/og-image.png',
   ...['resume-hr', 'resume-ats', 'career-detail', 'portfolio'].flatMap((name) => [`/pdf/${name}-ko.pdf`, `/pdf/${name}-en.pdf`]),
 ];
@@ -73,15 +74,31 @@ test('개인 작업의 옛 상세 주소는 같은 내용이 모두 있는 자�
   }
 });
 
-test('이력서 PDF에서 회사, 직책, 기간이 이 순서로 이어 읽힌다', async () => {
-  const loading = getDocument({ data: new Uint8Array(await readFile(fileOf('/resume.pdf'))), disableFontFace: true });
+async function readPDF(path) {
+  const loading = getDocument({ data: new Uint8Array(await readFile(fileOf(path))), disableFontFace: true });
   const pdf = await loading.promise;
   let text = '';
   for (let number = 1; number <= pdf.numPages; number++) {
     text += (await (await pdf.getPage(number)).getTextContent()).items.map((item) => item.str).join('');
   }
   await loading.destroy();
-  text = squash(text);
+  return squash(text);
+}
+
+test('경력기술서는 화면과 PDF에 맡은 일을 모두 싣는다', async () => {
+  const html = await readFile(fileOf('/career/'), 'utf8');
+  const pdf = await readPDF('/career.pdf');
+  for (const job of jobs) {
+    assert.ok(pdf.includes(squash(job.company + job.title + job.when)), job.company);
+    for (const work of job.works) {
+      assert.ok(html.includes(`id="${work.id}"`), work.id);
+      assert.ok(pdf.includes(squash(work.title + work.career.when)), work.title);
+    }
+  }
+});
+
+test('이력서 PDF에서 회사, 직책, 기간이 이 순서로 이어 읽힌다', async () => {
+  const text = await readPDF('/resume.pdf');
   for (const item of required) assert.ok(text.includes(squash(item)), item);
   for (const job of jobs) assert.ok(text.includes(squash(job.company + job.title + job.when)), job.company);
 });

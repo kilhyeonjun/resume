@@ -1,0 +1,14 @@
+---
+import type { CaseStudy } from '../content';
+interface Props {
+  options: CaseStudy['options'];
+}
+---
+
+<table class="alts">
+  <tbody>
+    {Astro.props.options.map((option) => (
+      <tr class:list={{ on: option.chosen }}><th scope="row">{option.name}{option.chosen && <em>선택</em>}</th><td>{option.note}</td></tr>
+    ))}
+  </tbody>
+</table>

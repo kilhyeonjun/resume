@@ -1,0 +1,13 @@
+---
+import { content } from '../content';
+const { person } = content;
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+---
+
+<header>
+  <h1>{person.name}</h1>
+  <p class="rs-role">{person.role} · <slot /></p>
+  <p class="rs-contact">
+    {person.location} · <a href={`mailto:${person.email}`}>{person.email}</a>{person.links.map((link) => <Fragment>{' · '}<a href={link.url}>{bare(link.url)}</a></Fragment>)}
+  </p>
+</header>

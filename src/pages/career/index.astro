@@ -1,0 +1,38 @@
+---
+import Career from '../../components/Career.astro';
+import { careerRows, content } from '../../content';
+import Page from '../../layouts/Page.astro';
+
+const { person, careerNote, jobs } = content;
+---
+
+<Page
+  title={`경력기술서 · ${person.name}`}
+  description={`${person.role} ${person.name}이 회사마다 맡은 일을 상황, 한 일, 판단, 결과로 나눠 적었습니다.`}
+  current="career"
+>
+  <div class="page-h">
+    <h1>경력기술서</h1>
+    <p>{careerNote}</p>
+    <p class="acts"><a class="btn" href="/career.pdf" download={`${person.name}_경력기술서.pdf`}>경력기술서 PDF</a></p>
+  </div>
+  {jobs.map((job) => (
+    <section class="block" id={job.id}>
+      <div class="wrap">
+        <h2>{job.company}</h2>
+        <p class="role"><b>{job.title}</b> {job.when}{job.note && `, ${job.note}`}<br />{job.business}</p>
+        {job.works.map((work) => (
+          <article class="duty" id={work.id}>
+            <div>
+              <h3>{work.title}</h3>
+              <p class="role">{work.career.when}{work.role && <Fragment><br />{work.role}</Fragment>}</p>
+              {(work.case || work.change) && <a class="ta" href={`/portfolio/#c-${work.id}`}>그림과 함께 자세히 보기</a>}
+            </div>
+            <dl>{careerRows(work).map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+  <div class="print" slot="print"><Career /></div>
+</Page>

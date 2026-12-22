@@ -1,9 +1,7 @@
 ---
-import CaseSection from '../components/CaseSection.astro';
 import CaseTable from '../components/CaseTable.astro';
-import Figure from '../components/Figure.astro';
 import Resume from '../components/Resume.astro';
-import { cases, content, lead, siteTitle } from '../content';
+import { content, siteTitle } from '../content';
 import Page from '../layouts/Page.astro';
 
 const { person, summary, jobs, skills, education, certificates, activities } = content;
@@ -37,33 +35,21 @@ const profile = {
     </div>
   </section>
   <CaseTable />
-  {cases.map((item) => <CaseSection item={item} />)}
-  <section class="case" id="lead">
-    <div class="pair">
-      <div class="pr">
-        <div class="in">
-          <h2>{lead.title}</h2>
-          <p class="role"><b>{lead.when}</b></p>
-          <p>{lead.text}</p>
-          <p>{lead.result}</p>
-          <p>{lead.limit}</p>
-          <p><a class="btn line" href="/portfolio/">전체 사례와 그 밖의 작업</a></p>
-        </div>
-      </div>
-      <div class="ev"><div class="in"><Figure data={lead.figure} /></div></div>
-    </div>
-  </section>
   <section class="block" id="career">
     <div class="wrap">
       <h2>경력</h2>
+      <p>업무마다 상황과 판단, 결과를 <a href="/career/">경력기술서</a>에 적었습니다. 그림과 함께 자세히 본 사례는 <a href="/portfolio/">포트폴리오</a>에 있습니다.</p>
       <table class="jobs">
         <thead><tr><th scope="col">기간</th><th scope="col">회사와 직책</th><th scope="col">한 일</th></tr></thead>
         <tbody>
           {jobs.map((job) => (
             <tr>
               <td>{job.when}</td>
-              <th scope="row">{job.company}<span>{job.title}</span>{job.note && <span>{job.note}</span>}</th>
-              <td>{job.brief}<span>{job.business}</span></td>
+              <th scope="row"><a href={`/career/#${job.id}`}>{job.company}</a><span>{job.title}</span>{job.note && <span>{job.note}</span>}</th>
+              <td>
+                {job.brief}<span>{job.business}</span>
+                <ul class="dash">{job.works.map((work) => <li><a href={`/career/#${work.id}`}>{work.title}</a></li>)}</ul>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -71,7 +57,7 @@ const profile = {
       <div class="paper">
         <div>
           <h3>두 쪽 이력서</h3>
-          <p>같은 내용을 A4 두 쪽으로 정리했습니다. 글자를 선택하고 검색할 수 있습니다. 이 화면을 인쇄해도 이력서가 나옵니다.</p>
+          <p>핵심만 A4 두 쪽으로 정리했습니다. 글자를 선택하고 검색할 수 있습니다. 이 화면을 인쇄해도 이력서가 나옵니다.</p>
           <div class="acts"><a class="btn" href="/resume.pdf" download={resumeFile}>PDF 내려받기</a><button class="btn line" type="button" onclick="print()">바로 인쇄</button></div>
         </div>
         {[1, 2].map((page) => (
@@ -104,17 +90,3 @@ const profile = {
   </section>
   <div class="print" slot="print"><Resume /></div>
 </Page>
-
-<script>
-  // 문장의 번호에 마우스를 올리면 그림에서 그 부분만 남긴다.
-  for (const phrase of document.querySelectorAll<HTMLElement>('.ph-n[data-n], .diff li[data-n]')) {
-    const pair = phrase.closest('.pair')!;
-    for (const type of ['pointerenter', 'pointerleave']) {
-      phrase.addEventListener(type, () => {
-        const on = type === 'pointerenter';
-        pair.classList.toggle('dimmed', on);
-        pair.querySelectorAll(`[data-n="${phrase.dataset.n}"]`).forEach((part) => part.classList.toggle('hl', on));
-      });
-    }
-  }
-</script>

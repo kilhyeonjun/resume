@@ -1,4 +1,4 @@
-/** 빌드한 첫 화면에서 이력서 PDF, PDF 미리 보기 그림, 공유 그림을 만든다. */
+/** 빌드한 화면에서 이력서와 경력기술서 PDF, 이력서 미리 보기 그림, 공유 그림을 만든다. */
 import { createServer } from 'node:http';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -10,8 +10,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 const types: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 
-// 이미 배포한 PDF 주소도 새 이력서를 연다.
-const oldPDFs = ['resume-hr', 'resume-ats', 'career-detail', 'portfolio'].flatMap((name) => [`${name}-ko.pdf`, `${name}-en.pdf`]);
+// 이미 배포한 PDF 주소도 새 문서를 연다.
+const oldPDFs = { 'resume-hr': 'resume', 'resume-ats': 'resume', portfolio: 'resume', 'career-detail': 'career' };
 
 const server = createServer(async (request, response) => {
   const path = new URL(request.url!, 'http://localhost').pathname;
@@ -31,9 +31,9 @@ if (!address || typeof address === 'string') throw new Error('빌드 서버 주�
 const home = `http://127.0.0.1:${address.port}/`;
 const browser = await puppeteer.launch({ args: ['--no-sandbox', '--font-render-hinting=none'] });
 
-async function openHome(): Promise<Page> {
+async function open(path: string): Promise<Page> {
   const page = await browser.newPage();
-  await page.goto(home, { waitUntil: 'load' });
+  await page.goto(home + path, { waitUntil: 'load' });
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
     return (await document.fonts.load('700 16px "Wanted KH"', '길')).length > 0;
@@ -42,19 +42,19 @@ async function openHome(): Promise<Page> {
   return page;
 }
 
-async function makePDF(): Promise<Uint8Array> {
-  const page = await openHome();
+async function makePDF(path: string, title: string, length?: number): Promise<Uint8Array> {
+  const page = await open(path);
   await page.emulateMediaType('print');
-  const expected = await page.evaluate(() => {
-    document.title = `${document.querySelector('.rs h1')!.textContent} 이력서`;
+  const expected = await page.evaluate((title) => {
+    document.title = `${document.querySelector('.rs h1')!.textContent} ${title}`;
     const walker = document.createTreeWalker(document.querySelector('.rs')!, NodeFilter.SHOW_TEXT);
     const texts: string[] = [];
     while (walker.nextNode()) texts.push(walker.currentNode.textContent!);
     return texts;
-  });
+  }, title);
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-  const pages = await validatePDF(pdf, expected, 2);
-  if (pages !== 2) throw new Error(`이력서는 두 쪽이어야 합니다. 지금은 ${pages}쪽입니다.`);
+  const pages = await validatePDF(pdf, expected, length);
+  if (length && pages !== length) throw new Error(`${title}는 ${length}쪽이어야 합니다. 지금은 ${pages}쪽입니다.`);
   await page.close();
   return pdf;
 }
@@ -83,7 +83,7 @@ async function makePreviews(pdf: Uint8Array): Promise<void> {
 }
 
 async function makeShareImage(): Promise<void> {
-  const page = await openHome();
+  const page = await open('');
   await page.setViewport({ width: 1200, height: 630 });
   await page.addStyleTag({
     content: `.site, .side, .toc-m, .intro > div:last-child, .mx-r ~ .mx-r, .case, .block, .foot { display: none !important; }
@@ -104,11 +104,14 @@ async function makeShareImage(): Promise<void> {
 }
 
 try {
-  const pdf = await makePDF();
-  await writeFile(join(dist, 'resume.pdf'), pdf);
+  const resume = await makePDF('', '이력서', 2);
+  await writeFile(join(dist, 'resume.pdf'), resume);
+  await writeFile(join(dist, 'career.pdf'), await makePDF('career/', '경력기술서'));
   await mkdir(join(dist, 'pdf'), { recursive: true });
-  await Promise.all(oldPDFs.map((name) => copyFile(join(dist, 'resume.pdf'), join(dist, 'pdf', name))));
-  await makePreviews(pdf);
+  await Promise.all(
+    Object.entries(oldPDFs).flatMap(([name, now]) => ['ko', 'en'].map((lang) => copyFile(join(dist, `${now}.pdf`), join(dist, 'pdf', `${name}-${lang}.pdf`)))),
+  );
+  await makePreviews(resume);
   await makeShareImage();
 } finally {
   await browser.close();

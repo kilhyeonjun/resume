@@ -2,14 +2,14 @@
 import '../styles/theme.css';
 import '../styles/site.css';
 import '../styles/print.css';
-import SiteHeader from '../components/SiteHeader.astro';
-import { content, portfolioToc, resumeToc } from '../content';
+import SiteHeader, { type TocItem } from '../components/SiteHeader.astro';
+import { careerToc, content, portfolioToc, resumeToc } from '../content';
 
 interface Props {
   title: string;
   description: string;
   /** 머리글과 목차에서 지금 있는 곳 */
-  current?: 'resume' | 'portfolio';
+  current?: 'resume' | 'career' | 'portfolio';
   noindex?: boolean;
 }
 
@@ -17,7 +17,12 @@ const { title, description, current, noindex = false } = Astro.props;
 const { person } = content;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/og-image.png', Astro.site).href;
-const portfolio = current === 'portfolio' ? portfolioToc : portfolioToc.map((item) => ({ ...item, items: undefined }));
+const folded = (toc: TocItem[]) => toc.map((item) => ({ ...item, items: undefined }));
+const toc = {
+  resume: resumeToc,
+  career: current === 'career' ? careerToc : folded(careerToc),
+  portfolio: current === 'portfolio' ? portfolioToc : folded(portfolioToc),
+};
 ---
 
 <!doctype html>
@@ -47,7 +52,7 @@ const portfolio = current === 'portfolio' ? portfolioToc : portfolioToc.map((ite
     <slot name="head" />
   </head>
   <body>
-    <SiteHeader current={current} toc={{ resume: resumeToc, portfolio }}>
+    <SiteHeader current={current} toc={toc}>
       <main id="main">
         <slot />
         <footer class="foot" id="contact">

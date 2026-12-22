@@ -1,0 +1,24 @@
+---
+import { careerRows, content } from '../content';
+import PrintHeader from './PrintHeader.astro';
+---
+
+<article class="rs">
+  <PrintHeader>경력기술서</PrintHeader>
+  <p class="rs-note">{content.careerNote}</p>
+  {content.jobs.map((job) => (
+    <section class="rs-job">
+      <h2>{job.company}</h2>
+      <p class="rs-title">{job.title}</p>
+      <p class="rs-when">{job.when}</p>
+      <p class="rs-about">{job.note && `${job.note} · `}{job.business}</p>
+      {job.works.map((work) => (
+        <div class="rs-work">
+          <h4>{work.title}</h4>
+          <p class="rs-about">{work.career.when}{work.role && ` · ${work.role}`}</p>
+          <dl>{careerRows(work).map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
+        </div>
+      ))}
+    </section>
+  ))}
+</article>

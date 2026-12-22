@@ -1,15 +1,21 @@
 ---
 import Planes from '../../components/Planes.astro';
-import { content } from '../../content';
+import { cases, content, lead } from '../../content';
 import Page from '../../layouts/Page.astro';
 
-const { person, cases, lead, resume, others } = content;
+const { person, jobs, others } = content;
 const steps = ['문제', '한 일', '결과'];
 // 대표 사례와 이어진 일은 위에서 이미 보여 준다.
-const companyWorks = resume.jobs.flatMap((job) => [
-  ...job.works.filter((work) => !('caseId' in work)).map((work) => ({ job, title: work.title, text: work.rows.map((row) => (steps.includes(row.label) ? row.text : `${row.label}: ${row.text}`)).join(' '), link: null })),
-  ...job.more.map((item) => ({ job, title: '', text: item.text, link: item.link })),
-]);
+const companyWorks = jobs.flatMap((job) =>
+  job.works
+    .filter((work) => !work.case && !work.change)
+    .map((work) => ({
+      job,
+      title: work.title,
+      text: work.line ?? work.short?.map((row) => (!row.label || steps.includes(row.label) ? row.text : `${row.label}: ${row.text}`)).join(' '),
+      link: work.link,
+    })),
+);
 const tabs = [
   { href: '#cases', label: '대표 사례' },
   { href: '#company', label: '회사에서 한 일' },

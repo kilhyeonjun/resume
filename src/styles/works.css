@@ -16,6 +16,132 @@
   margin-top: 32px;
 }
 
+/* 첫 화면 바로 아래: 공고와 맞춰 볼 기술, 학력, 자격 */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 48px;
+  padding-top: 56px;
+}
+.facts dt {
+  font-weight: 750;
+  font-size: 19px;
+}
+
+/* 도식: 가운데 줄은 두 색면이 겹친 자리 */
+.flow {
+  margin: 56px 0 0;
+}
+.flow figcaption {
+  margin-bottom: 18px;
+  font-size: 26px;
+  font-weight: 750;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+.flow-map {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  grid-template-rows: auto auto auto auto auto;
+  isolation: isolate;
+}
+.flow-a {
+  grid-area: 1 / 1 / 4 / 3;
+  background: var(--a);
+}
+.flow-b {
+  grid-area: 3 / 2 / 6 / 4;
+  background: var(--b);
+}
+.flow-map > p {
+  z-index: 1;
+  max-width: none;
+  font-weight: 750;
+  font-size: 19px;
+}
+.flow-first {
+  grid-area: 1 / 1 / 2 / 3;
+  padding: 16px 20px 0;
+}
+.flow-second {
+  grid-area: 5 / 2 / 6 / 4;
+  padding: 0 20px 16px;
+  text-align: right;
+}
+.flow ol {
+  z-index: 1;
+  grid-area: 2 / 2 / 5 / 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: subgrid;
+  column-gap: 64px;
+  list-style: none;
+}
+.flow li {
+  position: relative;
+  max-width: none;
+  margin: 20px 0;
+  padding: 14px 18px 16px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  line-height: 1.5;
+  font-size: 16px;
+}
+.flow li.wide {
+  grid-column: 1 / -1 !important;
+}
+.flow li b {
+  display: block;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.flow em {
+  display: block;
+  color: var(--hot2);
+  font-style: normal;
+  font-weight: 700;
+}
+.flow .right:after,
+.flow .down:before {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+}
+.flow .right:after {
+  top: calc(50% - 8px);
+  left: calc(100% + 2px);
+  width: 64px;
+  height: 16px;
+  clip-path: polygon(0 40%, calc(100% - 14px) 40%, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, calc(100% - 14px) 60%, 0 60%);
+}
+.flow .down:before {
+  top: calc(100% + 2px);
+  left: 28px;
+  width: 16px;
+  height: 40px;
+  clip-path: polygon(40% 0, 40% calc(100% - 14px), 0 calc(100% - 14px), 50% 100%, 100% calc(100% - 14px), 60% calc(100% - 14px), 60% 0);
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 360px));
+  gap: 48px;
+  margin-top: 48px;
+}
+.shots figure {
+  margin: 0;
+}
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+}
+.shots figcaption {
+  margin-top: 12px;
+}
+
 /* 하위 화면의 머리: 첫 화면처럼 두 색면이 겹친 자리에 제목을 둔다 */
 .planes {
   display: grid;
@@ -184,6 +310,41 @@
   }
   .work {
     padding-top: 44px;
+  }
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 36px;
+  }
+  .flow {
+    margin-top: 44px;
+  }
+  .flow figcaption {
+    font-size: 22px;
+  }
+  .flow-map {
+    grid-template-columns: 12px minmax(0, 1fr) 12px;
+  }
+  .flow-first,
+  .flow-second {
+    padding-inline: 12px;
+  }
+  .flow ol {
+    column-gap: 28px;
+  }
+  .flow li {
+    padding: 10px 10px 12px;
+    font-size: 15px;
+  }
+  .flow li b {
+    font-size: 17px;
+  }
+  .flow .right:after {
+    width: 28px;
+  }
+  .shots {
+    grid-template-columns: minmax(0, 360px);
+    gap: 32px;
   }
 }
 

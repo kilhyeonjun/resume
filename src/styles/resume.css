@@ -16,17 +16,14 @@
   max-width: none;
 }
 .rs h1 {
-  font-size: 25pt;
+  font-size: 22pt;
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -.02em;
-  display: inline;
 }
 .rs-role {
-  display: inline;
   font-size: 12.5pt;
   font-weight: 700;
-  margin-left: 8pt !important;
 }
 .rs-contact {
   margin-top: 4pt !important;
@@ -38,7 +35,7 @@
   text-decoration-thickness: .5pt;
 }
 .rs-sum {
-  margin-top: 9pt !important;
+  margin-top: 7pt !important;
   font-size: 11.2pt;
   font-weight: 650;
   line-height: 1.5;
@@ -49,7 +46,7 @@
 .rs-points div {
   display: flex;
   gap: 10pt;
-  padding: 2.2pt 0;
+  padding: 1.6pt 0;
   border-top: .5pt solid #cfc6ca;
 }
 .rs-points div:last-child {
@@ -63,29 +60,29 @@
 .rs h2 {
   font-size: 11.5pt;
   font-weight: 800;
-  margin: 14pt 0 3pt !important;
+  margin: 10pt 0 2pt !important;
   break-after: avoid;
 }
 .rs-job {
-  margin-top: 10pt !important;
+  margin-top: 8pt !important;
 }
 .rs-job h3 {
   font-size: 11.5pt;
   font-weight: 800;
   break-after: avoid;
 }
-.rs-job h3 span {
-  font-weight: 600;
-  font-size: 10pt;
-  margin-left: 4pt;
+.rs-title {
+  font-weight: 650;
+  break-after: avoid;
 }
-.rs-when {
+.rs-when,
+.rs-about {
   color: #5b4d53;
   font-size: 9pt;
   break-after: avoid;
 }
 .rs-work {
-  margin-top: 7pt !important;
+  margin-top: 6pt !important;
   break-inside: avoid;
 }
 .rs-work h4 {
@@ -118,13 +115,7 @@
 .rs li:before {
   content: "· ";
 }
-.rs-tail {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 18pt;
-  break-inside: avoid;
-}
-.rs-tail b {
+.rs > p b {
   font-weight: 700;
   margin-right: 4pt;
 }

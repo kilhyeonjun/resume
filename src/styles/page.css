@@ -884,7 +884,7 @@ h2.fix {
     display: none !important;
   }
   h2.fix {
-    font-size: 50px !important;
+    font-size: min(50px,12vw) !important;
   }
   .band>h3 {
     font-size: 22px;

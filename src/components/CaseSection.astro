@@ -2,6 +2,7 @@
 import type { Case } from '../content';
 import BottleneckGuess from './BottleneckGuess.astro';
 import ChannelLanes from './ChannelLanes.astro';
+import FlowFigure from './FlowFigure.astro';
 import OverlappingSaves from './OverlappingSaves.astro';
 
 interface Props {
@@ -24,6 +25,7 @@ const { item } = Astro.props;
     <p class="lead">{item.situation}</p>
     <div><h3>지켜야 했던 것</h3><ul class="musts">{item.musts.map((must) => <li>{must}</li>)}</ul></div>
   </div>
+  {item.flow && <FlowFigure flow={item.flow} />}
   {item.id === 'chat' && <div class="blk band"><h3>줄을 나누면 무엇이 빨라지고, 무엇이 남을까요</h3><ChannelLanes /></div>}
   {item.guesses && <div class="blk band"><h3>먼저 짐작하고, 측정값과 맞춰 보세요</h3><BottleneckGuess guesses={item.guesses} /></div>}
   {item.id === 'sheet' && <div class="blk band"><h3>두 사람이 되어 겹쳐 저장해 보세요</h3><OverlappingSaves /></div>}

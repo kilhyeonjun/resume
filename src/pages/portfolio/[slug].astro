@@ -1,4 +1,5 @@
 ---
+import FlowFigure from '../../components/FlowFigure.astro';
 import Planes from '../../components/Planes.astro';
 import { content, type OtherWork } from '../../content';
 import Page from '../../layouts/Page.astro';
@@ -24,6 +25,12 @@ const next = content.others[(content.others.indexOf(work) + 1) % content.others.
   <main id="main" class="wrap">
     <section class="case work">
       <p class="lead">{work.summary}</p>
+      {work.flow && <FlowFigure flow={work.flow} />}
+      {work.shots && (
+        <div class="shots">
+          {work.shots.map((shot) => <figure><img src={shot.src} width="780" height="1400" loading="lazy" alt={shot.alt} /><figcaption>{shot.text}</figcaption></figure>)}
+        </div>
+      )}
       <div class="end four">
         <div><h2>문제</h2><p>{work.situation}</p></div>
         <div><h2>고른 방법</h2><ul>{work.choices.map((choice) => <li>{choice}</li>)}</ul></div>

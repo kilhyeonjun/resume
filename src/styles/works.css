@@ -1,3 +1,8 @@
+/* 구역이 하나뿐인 화면에는 아래쪽 탭이 없다 */
+:root:not(:has(.tabs)) {
+  --tab: 0px;
+}
+
 .why {
   margin-top: 22px;
 }

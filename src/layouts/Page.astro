@@ -3,16 +3,20 @@ import '../styles/demos.css';
 import '../styles/page.css';
 import '../styles/resume.css';
 import '../styles/works.css';
+import SiteHeader from '../components/SiteHeader.astro';
 import { content } from '../content';
 
 interface Props {
   title: string;
   description: string;
-  tabs: { href: string; label: string }[];
+  /** 헤더에서 지금 있는 곳 */
+  current?: 'resume' | 'portfolio';
+  /** 화면 안 구역으로 가는 아래쪽 탭 */
+  tabs?: { href: string; label: string }[];
   noindex?: boolean;
 }
 
-const { title, description, tabs, noindex = false } = Astro.props;
+const { title, description, current, tabs = [], noindex = false } = Astro.props;
 const { person } = content;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/og-image.png', Astro.site).href;
@@ -46,8 +50,9 @@ const image = new URL('/og-image.png', Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">본문 바로가기</a>
+    <SiteHeader current={current} />
     <slot />
     <footer class="contact" id="contact">
       <div class="wrap">
@@ -55,12 +60,14 @@ const image = new URL('/og-image.png', Astro.site).href;
         <p>{person.links.map((link) => <a href={link.url}>{link.label}</a>)}</p>
       </div>
     </footer>
-    <nav class="tabs" aria-label="구역">
-      {tabs.map((tab) => <a href={tab.href}>{tab.label}</a>)}
-    </nav>
+    {tabs.length > 0 && (
+      <nav class="tabs" aria-label="이 화면의 구역">
+        {tabs.map((tab) => <a href={tab.href}>{tab.label}</a>)}
+      </nav>
+    )}
     <slot name="print" />
     <script>
-      const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.tabs a[href^="#"]')].flatMap((link) => {
+      const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.tabs a')].flatMap((link) => {
         const section = document.querySelector(link.hash);
         return section ? [{ link, section }] : [];
       });
@@ -74,8 +81,10 @@ const image = new URL('/og-image.png', Astro.site).href;
           i === current ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'),
         );
       };
-      addEventListener('scroll', markCurrent, { passive: true });
-      markCurrent();
+      if (tabs.length) {
+        addEventListener('scroll', markCurrent, { passive: true });
+        markCurrent();
+      }
     </script>
   </body>
 </html>

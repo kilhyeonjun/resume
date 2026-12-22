@@ -10,16 +10,10 @@ interface Props {
   work: OtherWork;
 }
 const { work } = Astro.props;
-const tabs = [
-  { href: '/', label: '소개' },
-  { href: '/portfolio/', label: '전체 사례' },
-  { href: '#main', label: work.name },
-  { href: '#contact', label: '연락' },
-];
 const next = content.others[(content.others.indexOf(work) + 1) % content.others.length];
 ---
 
-<Page title={`${work.name} · ${content.person.name}`} description={work.summary} tabs={tabs}>
+<Page title={`${work.name} · ${content.person.name}`} description={work.summary} current="portfolio">
   <Planes title={work.name}>
     <p slot="a" class="pl-lead">{work.title}</p>
     <p slot="b" class="pl-role">{work.role}</p>

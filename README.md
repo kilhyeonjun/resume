@@ -7,6 +7,7 @@ https://career.kilpenguin.com/ 의 소스입니다. Astro로 만든 정적 사�
 - `src/content.json`: 모든 화면과 이력서 PDF가 함께 쓰는 원고. 문구는 여기서만 고칩니다.
 - `src/pages/index.astro`: 첫 화면, 대표 사례, 경력. 이 화면을 인쇄하면 이력서가 나옵니다.
 - `src/pages/portfolio/`: 전체 사례와 개인 작업
+- `src/components/SiteHeader.astro`: 블로그와 똑같이 쓰는 헤더. 메뉴와 스타일까지 이 파일 하나에 있으며, 고치면 블로그 저장소의 같은 파일도 바꿉니다.
 - `src/components/`: 사례, 체험 세 가지, 이력서
 - `scripts/build-documents.ts`: 빌드한 첫 화면에서 `resume.pdf`, 미리 보기 그림, 공유 그림을 만듭니다.
 - `astro.config.mjs`: 예전 주소를 새 화면으로 보내는 표

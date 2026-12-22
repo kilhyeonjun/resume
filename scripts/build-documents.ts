@@ -87,7 +87,7 @@ async function makeShareImage(): Promise<void> {
   await page.setViewport({ width: 1200, height: 630 });
   await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.addStyleTag({
-    content: `.tabs, .h-act, .h-solo, .h-now, .m-only { display: none !important; }
+    content: `.site-header, .tabs, .h-act, .h-solo, .h-now, .m-only { display: none !important; }
       .hero { grid-template: 210px 270px 150px / 200px 800px 200px !important; min-height: 0 !important; }
       .hero .h-a { padding: 44px 0 0 56px !important; }
       .hero .h-name { padding: 0 !important; }

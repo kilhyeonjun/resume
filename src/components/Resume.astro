@@ -1,49 +1,49 @@
 ---
-import { content } from '../content';
-const { person, resume, activities } = content;
+import { content, points } from '../content';
+const { person, summary, jobs, skills, education, certificates, activities } = content;
 const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
 ---
 
 <article class="rs">
   <header>
-    <h1>{person.name}</h1><p class="rs-role">{person.role} · {person.years}</p>
+    <h1>{person.name}</h1>
+    <p class="rs-role">{person.role} · {person.years}</p>
     <p class="rs-contact">
-      <a href={`mailto:${person.email}`}>{person.email}</a>{person.links.map((link) => <Fragment>{' · '}<a href={link.url}>{bare(link.url)}</a></Fragment>)}
+      {person.location} · <a href={`mailto:${person.email}`}>{person.email}</a>{person.links.map((link) => <Fragment>{' · '}<a href={link.url}>{bare(link.url)}</a></Fragment>)}
     </p>
   </header>
-  <p class="rs-sum">{resume.summary}</p>
+  <p class="rs-sum">{summary}</p>
   <dl class="rs-points">
-    {resume.points.map((point) => <div><dt>{point.label}</dt><dd>{point.text}</dd></div>)}
+    {points.map((point) => <div><dt>{point.label}</dt><dd>{point.text}</dd></div>)}
   </dl>
   <h2>경력</h2>
-  {resume.jobs.map((job) => (
-    <section class="rs-job">
-      <h3>{job.company} <span>{job.title}</span></h3>
-      <p class="rs-when">{job.when}{job.note && ` (${job.note})`} · {job.business}</p>
-      {job.lead && <div class="rs-work"><h4>파트 리더로서 배포 절차 개선</h4><p>{job.lead}</p></div>}
-      {job.works.map((work) => (
-        <div class="rs-work">
-          <h4>{work.title} <span>{work.role}</span></h4>
-          <dl class:list={{ wide: work.rows.some((row) => row.label.length > 4) }}>
-            {work.rows.map((row) => <div><dt>{row.label}</dt><dd>{row.text}</dd></div>)}
-          </dl>
-        </div>
-      ))}
-      {job.more.length > 0 && (
-        <ul>{job.more.map((item) => <li>{item.text}{item.link && <Fragment>{' '}<a href={item.link.url}>{item.link.label}</a></Fragment>}</li>)}</ul>
-      )}
-    </section>
-  ))}
-  <div class="rs-tail">
-    <section>
-      <h2>기술</h2>
-      {resume.skills.map((skill) => <p><b>{skill.label}</b> {skill.text}</p>)}
-      <h2>공개 활동</h2>
-      {activities.map((item) => <p><b>{item.kind}</b> {item.url ? <a href={item.url}>{item.text}</a> : item.text}</p>)}
-    </section>
-    <section>
-      <h2>학력·자격</h2>
-      {resume.education.map((line) => <p>{line}</p>)}
-    </section>
-  </div>
+  {jobs.map((job) => {
+    const lines = job.works.filter((work) => work.line);
+    return (
+      <section class="rs-job">
+        <h3>{job.company}</h3>
+        <p class="rs-title">{job.title}</p>
+        <p class="rs-when">{job.when}</p>
+        <p class="rs-about">{job.note && `${job.note} · `}{job.business}</p>
+        {job.works.map((work) => work.short && (
+          <div class="rs-work">
+            <h4>{work.title}{work.role && <Fragment>{' '}<span>{work.role}</span></Fragment>}</h4>
+            <dl class:list={{ wide: work.short.some((row) => row.label && row.label.length > 4) }}>
+              {work.short.map((row) => <div>{row.label && <dt>{row.label}</dt>}<dd>{row.text}</dd></div>)}
+            </dl>
+          </div>
+        ))}
+        {lines.length > 0 && (
+          <ul>{lines.map((work) => <li>{work.line}{work.link && <Fragment>{' '}<a href={work.link.url}>{work.link.label}</a></Fragment>}</li>)}</ul>
+        )}
+      </section>
+    );
+  })}
+  <h2>기술</h2>
+  {skills.map((skill) => <p><b>{skill.label}</b> {skill.text}</p>)}
+  <h2>학력·자격</h2>
+  <p>{education}</p>
+  <p>{certificates}</p>
+  <h2>공개 활동</h2>
+  {activities.map((item) => <p><b>{item.kind}</b> <a href={item.url}>{item.text}</a></p>)}
 </article>

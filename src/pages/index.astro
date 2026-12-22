@@ -1,10 +1,10 @@
 ---
 import CaseSection from '../components/CaseSection.astro';
 import Resume from '../components/Resume.astro';
-import { content, siteTitle } from '../content';
+import { cases, content, lead, siteTitle, soloWorks } from '../content';
 import Page from '../layouts/Page.astro';
 
-const { person, solo, cases, lead, resume, activities } = content;
+const { person, summary, solo, jobs, skills, education, certificates, activities } = content;
 const tabs = [
   { href: '#top', label: '소개' },
   ...cases.map((item) => ({ href: `#${item.id}`, label: item.tab })),
@@ -12,6 +12,7 @@ const tabs = [
   { href: '#career', label: '경력' },
   { href: '#contact', label: '연락' },
 ];
+const resumeFile = `${person.name}_이력서.pdf`;
 const profile = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -23,21 +24,21 @@ const profile = {
 };
 ---
 
-<Page title={siteTitle} description={resume.summary} current="resume" tabs={tabs}>
+<Page title={siteTitle} description={summary} current="resume" tabs={tabs}>
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(profile)} />
   <section class="hero" aria-label="소개">
     <div class="sel sel-a" aria-hidden="true"></div>
     <div class="sel sel-b" aria-hidden="true"></div>
     <div class="h-name">
       <h1>{person.name}</h1>
-      <p>{person.role} {person.years}<span class="m-only">{person.company} {person.position}</span></p>
+      <p>{person.role} {person.years} · {person.location}<span class="m-only">{person.company} {person.position}</span></p>
     </div>
     <div class="h-a"><p class="say">{person.say.map((line) => <Fragment><span>{line}</span>{' '}</Fragment>)}</p></div>
-    <div class="h-act"><a class="btn" href="/resume.pdf">이력서 PDF</a><a class="mail" href={`mailto:${person.email}`}>{person.email}</a></div>
+    <div class="h-act"><a class="btn" href="/resume.pdf" download={resumeFile}>이력서 PDF</a><a class="mail" href={`mailto:${person.email}`}>{person.email}</a></div>
     <div class="h-solo">
       <h2>{solo.title}</h2>
       <ul>
-        {solo.works.map((work) => (
+        {soloWorks.map((work) => (
           <li><a href={`#${work.id}`}><b>{work.title}</b></a><span>{work.how}</span><strong>{work.result}</strong> <small>{work.env}</small></li>
         ))}
       </ul>
@@ -45,6 +46,11 @@ const profile = {
     <div class="h-now"><p><b>지금은 {person.company} {person.position}</b>{person.now}</p></div>
   </section>
   <main id="main" class="wrap">
+    <dl class="facts" aria-label="기술과 학력">
+      {skills.map((skill) => <div><dt>{skill.label}</dt><dd>{skill.text}</dd></div>)}
+      <div><dt>학력</dt><dd>{education}</dd></div>
+      <div><dt>자격</dt><dd>{certificates}</dd></div>
+    </dl>
     {cases.map((item) => <CaseSection item={item} />)}
     <section class="case" id="lead">
       <h2>{lead.title}</h2>
@@ -60,13 +66,13 @@ const profile = {
     <section class="case" id="career">
       <h2>경력</h2>
       <ul class="jobs">
-        {resume.jobs.map((job) => <li><span class="when">{job.when}</span><span><b>{job.company}</b>{job.title}</span><span>{job.brief}</span></li>)}
+        {jobs.map((job) => <li><span class="when">{job.when}</span><span><b>{job.company}</b>{job.title}</span><span>{job.brief}</span></li>)}
       </ul>
       <div class="paper">
         <div>
           <h3>두 쪽 이력서</h3>
           <p>같은 내용을 A4 두 쪽으로 정리했습니다. 글자를 선택하고 검색할 수 있습니다. 이 화면을 인쇄해도 이력서가 나옵니다.</p>
-          <div class="btns"><a class="btn" href="/resume.pdf">PDF 열기</a><button class="btn line" type="button" onclick="print()">바로 인쇄</button></div>
+          <div class="btns"><a class="btn" href="/resume.pdf" download={resumeFile}>PDF 내려받기</a><button class="btn line" type="button" onclick="print()">바로 인쇄</button></div>
         </div>
         <div class="sheets">
           {[1, 2].map((page) => (
@@ -77,7 +83,7 @@ const profile = {
       <div class="blk">
         <h3>공개 활동</h3>
         <ul class="pub">
-          {activities.map((item) => <li><b>{item.kind}</b>{item.url ? <a href={item.url}>{item.text}</a> : <span>{item.text}</span>}</li>)}
+          {activities.map((item) => <li><b>{item.kind}</b><a href={item.url}>{item.text}</a></li>)}
         </ul>
       </div>
     </section>

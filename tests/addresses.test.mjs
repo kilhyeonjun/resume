@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
@@ -18,6 +19,15 @@ const published = [
   ...pages, ...pages.map((path) => `/en${path}`), '/og-image/', '/og-image.png',
   ...['resume-hr', 'resume-ats', 'career-detail', 'portfolio'].flatMap((name) => [`/pdf/${name}-ko.pdf`, `/pdf/${name}-en.pdf`]),
 ];
+
+const { person, jobs, skills, education, certificates, activities } = JSON.parse(await readFile(new URL('../src/content.json', import.meta.url), 'utf8'));
+const required = [
+  person.name, person.location, person.email, education, certificates,
+  ...skills.map((skill) => skill.text),
+  ...jobs.flatMap((job) => [job.company, job.title, job.when]),
+  ...activities.map((item) => item.text),
+];
+const squash = (text) => text.normalize('NFKC').replace(/\s+/g, '');
 
 const fileOf = (path) => join(dist, path.endsWith('/') ? `${path}index.html` : path);
 
@@ -38,6 +48,27 @@ test('공개했던 주소는 모두 새 화면이나 새 이력서로 이어진�
     const target = (await readFile(fileOf(path), 'utf8')).match(/http-equiv="refresh" content="0;url=([^"]+)"/)?.[1];
     if (target) await assertReachable(target, path);
   }
+});
+
+test('첫 화면에 회사, 직책, 기간, 기술, 학력, 자격, 공개 활동이 보인다', async () => {
+  // 인쇄용 이력서는 화면에서 숨겨져 있어 뺀다.
+  const [screen] = (await readFile(fileOf('/'), 'utf8')).split('<div class="print"');
+  const text = squash(screen.slice(screen.indexOf('<body')).replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, ''));
+  for (const item of required) assert.ok(text.includes(squash(item)), item);
+  for (const { url } of activities) assert.ok(screen.includes(`href="${url}"`), url);
+});
+
+test('이력서 PDF에서 회사, 직책, 기간이 이 순서로 이어 읽힌다', async () => {
+  const loading = getDocument({ data: new Uint8Array(await readFile(fileOf('/resume.pdf'))), disableFontFace: true });
+  const pdf = await loading.promise;
+  let text = '';
+  for (let number = 1; number <= pdf.numPages; number++) {
+    text += (await (await pdf.getPage(number)).getTextContent()).items.map((item) => item.str).join('');
+  }
+  await loading.destroy();
+  text = squash(text);
+  for (const item of required) assert.ok(text.includes(squash(item)), item);
+  for (const job of jobs) assert.ok(text.includes(squash(job.company + job.title + job.when)), job.company);
 });
 
 test('화면 안의 링크와 자료는 모두 있다', async () => {

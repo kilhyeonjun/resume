@@ -5,10 +5,12 @@ https://career.kilpenguin.com/ 의 소스입니다. Astro로 만든 정적 사�
 ## 구조
 
 - `src/content.json`: 모든 화면과 이력서 PDF가 함께 쓰는 원고. 문구는 여기서만 고칩니다.
+  - 업무는 `jobs[].works[]`에 하나씩 있습니다. `id`는 바꾸지 않습니다.
+  - 수치는 업무의 `metric`에만 적고, 글에서는 `{value}`처럼 이름으로 가져다 씁니다.
 - `src/pages/index.astro`: 첫 화면, 대표 사례, 경력. 이 화면을 인쇄하면 이력서가 나옵니다.
 - `src/pages/portfolio/`: 전체 사례와 개인 작업
 - `src/components/SiteHeader.astro`: 블로그와 똑같이 쓰는 헤더. 메뉴와 스타일까지 이 파일 하나에 있으며, 고치면 블로그 저장소의 같은 파일도 바꿉니다.
-- `src/components/`: 사례, 체험 세 가지, 이력서
+- `src/components/`: 사례, 도식, 체험 세 가지, 이력서
 - `scripts/build-documents.ts`: 빌드한 첫 화면에서 `resume.pdf`, 미리 보기 그림, 공유 그림을 만듭니다.
 - `astro.config.mjs`: 예전 주소를 새 화면으로 보내는 표
 
@@ -26,11 +28,9 @@ https://career.kilpenguin.com/ 의 소스입니다. Astro로 만든 정적 사�
 | `npm run dev` | 개발 서버. PDF와 미리 보기 그림은 빌드한 뒤에만 나옵니다. |
 | `npm run check` | 형식 검사 |
 | `npm run build` | 사이트, 이력서 PDF, 공유 그림 생성 |
-| `npm test` | 빌드한 뒤 주소, 링크, 공개 금지 표현 검사 |
+| `npm test` | 빌드한 뒤 주소, 링크, 필수 항목, 공개 금지 표현 검사 |
 
 이력서가 두 쪽이 아니거나 원고 일부가 PDF에서 빠지면 빌드가 실패합니다.
-
-CI의 `measure-npm-install.mjs`와 `summarize-npm-timings.mjs`는 설치 시간을 기록합니다. 단계별 시간은 서로 겹치므로 더하지 않습니다.
 
 ## 글꼴
 

@@ -224,7 +224,7 @@ export const portfolioToc = [
     href: '/portfolio/#cases',
     label: content.featured.title,
     note: cases.length,
-    items: cases.map((item) => ({ href: `/portfolio/#${item.id}`, label: item.tab })),
+    items: cases.map((item) => ({ href: `/portfolio/#c-${item.id}`, label: item.tab })),
   },
   { href: '/portfolio/#company', label: '회사에서 한 일', note: changes.length },
   {

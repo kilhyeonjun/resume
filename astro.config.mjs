@@ -8,9 +8,9 @@ const moved = {
   '/experience/medgo': '/career/#medgo',
   '/experience/simplehan': '/career/#simplehan',
   '/experience/personal': '/portfolio/#others',
-  '/portfolio/realtime-game-chat': '/portfolio/#chat',
-  '/portfolio/rds-saturation-rca': '/portfolio/#agg',
-  '/portfolio/shared-package-ci-platform': '/portfolio/#package',
+  '/portfolio/realtime-game-chat': '/portfolio/#c-chat',
+  '/portfolio/rds-saturation-rca': '/portfolio/#c-agg',
+  '/portfolio/shared-package-ci-platform': '/portfolio/#c-package',
   '/portfolio/ai-agent-control-platform': '/portfolio/#company',
   '/portfolio/daesin-logistics-bot': '/portfolio/#dispatch-ledger',
   // 개인 작업의 상세 화면은 포트폴리오 한 화면으로 합쳤다.

@@ -11,7 +11,6 @@ const companyWorks = resume.jobs.flatMap((job) => [
   ...job.more.map((item) => ({ job, title: '', text: item.text, link: item.link })),
 ]);
 const tabs = [
-  { href: '/', label: '소개' },
   { href: '#cases', label: '대표 사례' },
   { href: '#company', label: '회사에서 한 일' },
   { href: '#others', label: '그 밖의 작업' },
@@ -22,6 +21,7 @@ const tabs = [
 <Page
   title={`전체 사례 · ${person.name}`}
   description={`${person.role} ${person.name}이 회사에서 맡은 대표 사례와 공개한 개인 작업을 모았습니다.`}
+  current="portfolio"
   tabs={tabs}
 >
   <Planes title="전체 사례">

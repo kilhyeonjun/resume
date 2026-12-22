@@ -16,6 +16,7 @@
   --hot: #ff5e13;
   --hot2: #c23300;
   --tab: 52px;
+  --site-header: 56px;
 }
 * {
   box-sizing: border-box;
@@ -121,7 +122,7 @@ button {
 .hero>div:not(.sel) {
   position: relative;
   z-index: 1;
-  padding: 36px 40px;
+  padding: 24px 40px;
 }
 .hero h1 {
   font-size: clamp(100px,10.4vw,150px);
@@ -471,7 +472,7 @@ button {
   .h-act {
     grid-row: 6;
     grid-column: 1/-1 !important;
-    padding: 16px 20px 22px !important;
+    padding: 10px 20px 16px !important;
     display: flex !important;
     flex-wrap: wrap;
     align-items: center;
@@ -573,7 +574,7 @@ button {
 .hero {
   overflow: hidden;
   isolation: isolate;
-  min-height: min(calc(100svh - var(--tab)),860px);
+  min-height: min(calc(100svh - var(--site-header) - var(--tab)),860px);
   display: grid;
   position: relative;
   background: none;
@@ -622,7 +623,7 @@ button {
   list-style: none;
   display: grid;
   grid-auto-rows: 1fr;
-  padding: 22px 40px 14px 32px;
+  padding: 16px 40px 8px 32px;
 }
 .h-solo li {
   display: grid;
@@ -832,7 +833,7 @@ h2.fix {
   }
   .hero .h-a {
     grid-area: 1/2;
-    padding: 16px 0 10px !important;
+    padding: 10px 0 6px !important;
     margin-left: -6px;
   }
   .say {
@@ -841,18 +842,18 @@ h2.fix {
   }
   .hero .h-name {
     grid-area: 2/2;
-    padding: 6px 0 10px !important;
+    padding: 4px 0 6px !important;
   }
   .h-solo h2 {
     grid-area: 3/2;
-    padding: 14px 0 2px 18px;
+    padding: 8px 0 2px 18px;
     font-size: 22px;
   }
   .h-solo ul {
     grid-area: 4/2/5/4;
     grid-auto-rows: auto;
-    gap: 10px;
-    padding: 6px 16px 18px 18px;
+    gap: 6px;
+    padding: 4px 16px 12px 18px;
   }
   .h-solo b {
     min-height: 0;

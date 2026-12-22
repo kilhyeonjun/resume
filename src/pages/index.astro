@@ -23,9 +23,9 @@ const profile = {
 };
 ---
 
-<Page title={siteTitle} description={resume.summary} tabs={tabs}>
+<Page title={siteTitle} description={resume.summary} current="resume" tabs={tabs}>
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(profile)} />
-  <header class="hero" id="top">
+  <section class="hero" aria-label="소개">
     <div class="sel sel-a" aria-hidden="true"></div>
     <div class="sel sel-b" aria-hidden="true"></div>
     <div class="h-name">
@@ -43,7 +43,7 @@ const profile = {
       </ul>
     </div>
     <div class="h-now"><p><b>지금은 {person.company} {person.position}</b>{person.now}</p></div>
-  </header>
+  </section>
   <main id="main" class="wrap">
     {cases.map((item) => <CaseSection item={item} />)}
     <section class="case" id="lead">

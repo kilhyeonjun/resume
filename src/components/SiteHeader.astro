@@ -1,0 +1,94 @@
+---
+// 이력서 사이트와 블로그가 똑같이 쓰는 헤더. 두 도메인에서 그대로 동작하도록 절대 주소만 쓰고,
+// 바깥 스타일이나 자료를 가져오지 않는다. 고치면 다른 저장소의 같은 파일도 함께 바꾼다.
+const home = 'https://career.kilpenguin.com/';
+const menu = [
+  { id: 'resume', label: '이력서', href: home },
+  { id: 'portfolio', label: '포트폴리오', href: 'https://career.kilpenguin.com/portfolio/' },
+  { id: 'blog', label: '블로그', href: 'https://blog.kilpenguin.com/' },
+] as const;
+
+interface Props {
+  current?: (typeof menu)[number]['id'];
+}
+const { current } = Astro.props;
+
+// 메뉴가 가리키는 바로 그 화면이면 page, 그 아래 화면이면 true
+const mark = (item: (typeof menu)[number]) =>
+  item.id !== current ? undefined : new URL(item.href).pathname === Astro.url.pathname ? 'page' : 'true';
+---
+
+<header class="site-header">
+  <a class="name" href={home}>길현준</a>
+  <nav aria-label="사이트">
+    {menu.map((item) => <a href={item.href} aria-current={mark(item)}>{item.label}</a>)}
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    margin: 0;
+    padding: 0 40px;
+    background: #fff;
+    color: #1d1418;
+    font: 500 16px/1.5 "Asta Sans KH", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  nav {
+    display: flex;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    color: inherit;
+    text-decoration: none;
+  }
+  .name {
+    justify-content: flex-start;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  a:hover,
+  a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 7px;
+  }
+  a:hover {
+    text-decoration-thickness: 1px;
+  }
+  a[aria-current] {
+    font-weight: 800;
+    text-decoration-thickness: 3px;
+  }
+  a:focus-visible {
+    outline: 3px solid #1d1418;
+    outline-offset: -2px;
+  }
+  @media (max-width: 760px) {
+    .site-header {
+      height: 48px;
+      padding: 0 20px;
+    }
+    nav {
+      gap: 16px;
+    }
+  }
+  @media print {
+    .site-header {
+      display: none;
+    }
+  }
+</style>

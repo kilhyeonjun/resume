@@ -5,10 +5,10 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<header class="planes" id="top">
+<section class="planes" aria-label={title}>
   <div class="sel sel-a" aria-hidden="true"></div>
   <div class="sel sel-b" aria-hidden="true"></div>
   <div class="pl-a"><slot name="a" /></div>
   <h1>{title}</h1>
   <div class="pl-b"><slot name="b" /></div>
-</header>
+</section>

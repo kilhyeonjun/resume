@@ -1,0 +1,81 @@
+---
+import '../styles/demos.css';
+import '../styles/page.css';
+import '../styles/resume.css';
+import '../styles/works.css';
+import { content } from '../content';
+
+interface Props {
+  title: string;
+  description: string;
+  tabs: { href: string; label: string }[];
+  noindex?: boolean;
+}
+
+const { title, description, tabs, noindex = false } = Astro.props;
+const { person } = content;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/og-image.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#ffb21a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/asta-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${person.name}, ${person.role}. ${person.say.join(' ')}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문 바로가기</a>
+    <slot />
+    <footer class="contact" id="contact">
+      <div class="wrap">
+        <h2>연락</h2><a class="big-mail" href={`mailto:${person.email}`}>{person.email}</a>
+        <p>{person.links.map((link) => <a href={link.url}>{link.label}</a>)}</p>
+      </div>
+    </footer>
+    <nav class="tabs" aria-label="구역">
+      {tabs.map((tab) => <a href={tab.href}>{tab.label}</a>)}
+    </nav>
+    <slot name="print" />
+    <script>
+      const tabs = [...document.querySelectorAll<HTMLAnchorElement>('.tabs a[href^="#"]')].flatMap((link) => {
+        const section = document.querySelector(link.hash);
+        return section ? [{ link, section }] : [];
+      });
+      const markCurrent = () => {
+        let current = 0;
+        tabs.forEach(({ section }, i) => {
+          if (section.getBoundingClientRect().top < innerHeight * 0.4) current = i;
+        });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = tabs.length - 1;
+        tabs.forEach(({ link }, i) =>
+          i === current ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'),
+        );
+      };
+      addEventListener('scroll', markCurrent, { passive: true });
+      markCurrent();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+---
+interface Props {
+  guesses: { label: string; kind: string; left: number; bar: string; say: string }[];
+}
+const { guesses } = Astro.props;
+---
+
+<div class="hy" data-hypo>
+  <fieldset>
+    <legend>무엇이 느리다고 보고 고칠까요?</legend>
+    {guesses.map((guess) => (
+      <label><input type="radio" name="hy" data-kind={guess.kind} data-left={guess.left} data-bar={guess.bar} data-say={guess.say} /><span>{guess.label}</span></label>
+    ))}
+  </fieldset>
+  <div class="hy-out">
+    <p class="hy-bar" aria-hidden="true"><i style="--w:100"></i><span>고치기 전 100</span></p>
+    <p class="hy-bar hy-after" aria-hidden="true"><i style="--w:0"></i><span>하나를 골라 보세요</span></p>
+  </div>
+  <p class="hy-say" role="status">실행 시간 중앙값이 얼마나 남는지 막대로 보여 줍니다.</p>
+  <p class="hy-note">막대는 운영 환경에서 잰 실행 시간 중앙값의 비율입니다. 고치기 전을 100으로 놓았습니다.</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hypo]')!;
+  root.addEventListener('change', (event) => {
+    const { kind, left, bar, say } = (event.target as HTMLInputElement).dataset;
+    root.dataset.v = kind;
+    root.querySelector<HTMLElement>('.hy-after i')!.style.setProperty('--w', left!);
+    root.querySelector('.hy-after span')!.textContent = bar!;
+    root.querySelector('.hy-say')!.textContent = say!;
+  });
+</script>

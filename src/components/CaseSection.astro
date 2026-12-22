@@ -1,0 +1,56 @@
+---
+import type { Case } from '../content';
+import BottleneckGuess from './BottleneckGuess.astro';
+import ChannelLanes from './ChannelLanes.astro';
+import OverlappingSaves from './OverlappingSaves.astro';
+
+interface Props {
+  item: Case;
+}
+const { item } = Astro.props;
+---
+
+<section class="case" id={item.id}>
+  <div class="case-h">
+    <div>
+      {item.struck
+        ? <h2 class="fix"><span>{item.struck.before}</span> <span><del>{item.struck.wrong}</del> <ins>{item.struck.right}</ins>{item.struck.after}</span></h2>
+        : <h2>{item.title}</h2>}
+      <p class="role"><b>맡은 일</b> {item.role}</p>
+    </div>
+    <p class="big"><b>{item.result}</b><span>{item.metric}</span><span>{item.env}</span></p>
+  </div>
+  <div class="two">
+    <p class="lead">{item.situation}</p>
+    <div><h3>지켜야 했던 것</h3><ul class="musts">{item.musts.map((must) => <li>{must}</li>)}</ul></div>
+  </div>
+  {item.id === 'chat' && <div class="blk band"><h3>줄을 나누면 무엇이 빨라지고, 무엇이 남을까요</h3><ChannelLanes /></div>}
+  {item.guesses && <div class="blk band"><h3>먼저 짐작하고, 측정값과 맞춰 보세요</h3><BottleneckGuess guesses={item.guesses} /></div>}
+  {item.id === 'sheet' && <div class="blk band"><h3>두 사람이 되어 겹쳐 저장해 보세요</h3><OverlappingSaves /></div>}
+  <details class="more" open>
+    <summary>검토한 방법, 대가, 다시 한다면</summary>
+    <div class="blk">
+      <table class="alts">
+        <caption>검토한 방법</caption>
+        <tbody>
+          {item.options.map((option) => (
+            <tr class:list={{ on: option.chosen }}><th scope="row">{option.name}{option.chosen && <em>선택</em>}</th><td>{option.note}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="why">{item.why}</p>
+    </div>
+    {item.fixes && (
+      <table class="fixes">
+        <caption>조회에서 고친 세 곳</caption>
+        <tbody>{item.fixes.map((fix) => <tr><td><del>{fix.before}</del></td><td><ins>{fix.after}</ins></td></tr>)}</tbody>
+      </table>
+    )}
+    <div class="end four">
+      <div><h3>결과</h3><ul>{item.results.map((result) => <li>{result}</li>)}</ul></div>
+      <div><h3>감수한 것</h3><p>{item.cost}</p></div>
+      <div><h3>결과의 범위</h3><p>{item.limit}</p></div>
+      <div><h3>다시 한다면</h3><p>{item.redo}</p></div>
+    </div>
+  </details>
+</section>

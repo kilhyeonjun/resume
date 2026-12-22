@@ -1,0 +1,49 @@
+---
+import { content } from '../content';
+const { person, resume, activities } = content;
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+---
+
+<article class="rs">
+  <header>
+    <h1>{person.name}</h1><p class="rs-role">{person.role} · {person.years}</p>
+    <p class="rs-contact">
+      <a href={`mailto:${person.email}`}>{person.email}</a>{person.links.map((link) => <Fragment>{' · '}<a href={link.url}>{bare(link.url)}</a></Fragment>)}
+    </p>
+  </header>
+  <p class="rs-sum">{resume.summary}</p>
+  <dl class="rs-points">
+    {resume.points.map((point) => <div><dt>{point.label}</dt><dd>{point.text}</dd></div>)}
+  </dl>
+  <h2>경력</h2>
+  {resume.jobs.map((job) => (
+    <section class="rs-job">
+      <h3>{job.company} <span>{job.title}</span></h3>
+      <p class="rs-when">{job.when}{job.note && ` (${job.note})`} · {job.business}</p>
+      {job.lead && <div class="rs-work"><h4>파트 리더로서 배포 절차 개선</h4><p>{job.lead}</p></div>}
+      {job.works.map((work) => (
+        <div class="rs-work">
+          <h4>{work.title} <span>{work.role}</span></h4>
+          <dl class:list={{ wide: work.rows.some((row) => row.label.length > 4) }}>
+            {work.rows.map((row) => <div><dt>{row.label}</dt><dd>{row.text}</dd></div>)}
+          </dl>
+        </div>
+      ))}
+      {job.more.length > 0 && (
+        <ul>{job.more.map((item) => <li>{item.text}{item.link && <Fragment>{' '}<a href={item.link.url}>{item.link.label}</a></Fragment>}</li>)}</ul>
+      )}
+    </section>
+  ))}
+  <div class="rs-tail">
+    <section>
+      <h2>기술</h2>
+      {resume.skills.map((skill) => <p><b>{skill.label}</b> {skill.text}</p>)}
+      <h2>공개 활동</h2>
+      {activities.map((item) => <p><b>{item.kind}</b> {item.url ? <a href={item.url}>{item.text}</a> : item.text}</p>)}
+    </section>
+    <section>
+      <h2>학력·자격</h2>
+      {resume.education.map((line) => <p>{line}</p>)}
+    </section>
+  </div>
+</article>

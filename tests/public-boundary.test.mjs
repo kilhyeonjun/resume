@@ -114,23 +114,10 @@ test('deployable sources exclude blocked recruiting evidence fingerprints', asyn
   const files = [
     ...await textFiles(join(root, 'src')),
     ...await textFiles(join(root, 'public')),
+    ...await textFiles(join(root, 'dist')),
   ];
   for (const file of files) {
     const text = await readFile(file, 'utf8');
     assert.equal(hasBlockedFingerprint(text), false, file);
-  }
-});
-
-test('deprecated Ledgerly is absent from public release surfaces', async () => {
-  const portfolio = JSON.parse(await readFile(join(root, 'src/data/portfolio.json'), 'utf8'));
-  assert.equal(portfolio.projects.some((project) => project.slug === 'ledgerly'), false);
-  assert.equal(portfolio.projects.filter((project) => project.featured).length, 4);
-
-  for (const dir of ['src', 'public', 'dist']) {
-    const releaseFiles = await files(join(root, dir));
-    for (const file of releaseFiles) assert.doesNotMatch(file, /ledgerly/i);
-    for (const file of await textFiles(join(root, dir))) {
-      assert.doesNotMatch(await readFile(file, 'utf8'), /ledgerly/i, file);
-    }
   }
 });

@@ -1,26 +1,43 @@
 ---
-import PortfolioDetailTemplate from '../../components/templates/PortfolioDetailTemplate.astro';
-import rawPortfolioData from '../../data/portfolio.json';
-import { portfolioDataSchema } from '../../types/portfolio';
-import { selectPublicPortfolioProjects } from '../../utils/portfolio-visibility';
+import Planes from '../../components/Planes.astro';
+import { content, type OtherWork } from '../../content';
+import Page from '../../layouts/Page.astro';
 
 export function getStaticPaths() {
-  const portfolioData = portfolioDataSchema.parse(rawPortfolioData);
-  const { projects: rawProjects, labels } = portfolioData;
-  const projects = selectPublicPortfolioProjects(rawProjects);
-  
-  return projects.map((project, index) => ({
-    params: { slug: project.slug },
-    props: { 
-      project, 
-      index,
-      total: projects.length,
-      allProjects: projects,
-      labels: labels.ko
-    }
-  }));
+  return content.others.map((work) => ({ params: { slug: work.slug }, props: { work } }));
 }
-
-const props = Astro.props;
+interface Props {
+  work: OtherWork;
+}
+const { work } = Astro.props;
+const tabs = [
+  { href: '/', label: '소개' },
+  { href: '/portfolio/', label: '전체 사례' },
+  { href: '#main', label: work.name },
+  { href: '#contact', label: '연락' },
+];
+const next = content.others[(content.others.indexOf(work) + 1) % content.others.length];
 ---
-<PortfolioDetailTemplate lang="ko" {...props} />
+
+<Page title={`${work.name} · ${content.person.name}`} description={work.summary} tabs={tabs}>
+  <Planes title={work.name}>
+    <p slot="a" class="pl-lead">{work.title}</p>
+    <p slot="b" class="pl-role">{work.role}</p>
+    {work.links.length > 0 && (
+      <p slot="b" class="pl-links">{work.links.map((link, i) => <a class:list={['btn', { line: i > 0 }]} href={link.url}>{link.label}</a>)}</p>
+    )}
+  </Planes>
+  <main id="main" class="wrap">
+    <section class="case work">
+      <p class="lead">{work.summary}</p>
+      <div class="end four">
+        <div><h2>문제</h2><p>{work.situation}</p></div>
+        <div><h2>고른 방법</h2><ul>{work.choices.map((choice) => <li>{choice}</li>)}</ul></div>
+        <div><h2>확인한 것</h2><p>{work.checked}</p></div>
+        <div><h2>남은 한계</h2><p>{work.limit}</p></div>
+      </div>
+      <p class="stack"><b>쓴 기술</b> {work.stack}</p>
+      <p class="onward"><a href="/portfolio/#others">그 밖의 작업 모두 보기</a><a href={`/portfolio/${next.slug}/`}>다음 작업: {next.name}</a></p>
+    </section>
+  </main>
+</Page>

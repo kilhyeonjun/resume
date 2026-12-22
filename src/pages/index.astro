@@ -1,4 +1,95 @@
 ---
-import ResumeTemplate from '../components/templates/ResumeTemplate.astro';
+import CaseSection from '../components/CaseSection.astro';
+import Resume from '../components/Resume.astro';
+import { content, siteTitle } from '../content';
+import Page from '../layouts/Page.astro';
+
+const { person, solo, cases, lead, resume, activities } = content;
+const tabs = [
+  { href: '#top', label: '소개' },
+  ...cases.map((item) => ({ href: `#${item.id}`, label: item.tab })),
+  { href: '#lead', label: '리더' },
+  { href: '#career', label: '경력' },
+  { href: '#contact', label: '연락' },
+];
+const profile = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.role,
+  url: Astro.site?.href,
+  email: person.email,
+  sameAs: person.links.map((link) => link.url),
+};
 ---
-<ResumeTemplate lang="ko" />
+
+<Page title={siteTitle} description={resume.summary} tabs={tabs}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(profile)} />
+  <header class="hero" id="top">
+    <div class="sel sel-a" aria-hidden="true"></div>
+    <div class="sel sel-b" aria-hidden="true"></div>
+    <div class="h-name">
+      <h1>{person.name}</h1>
+      <p>{person.role} {person.years}<span class="m-only">{person.company} {person.position}</span></p>
+    </div>
+    <div class="h-a"><p class="say">{person.say.map((line) => <Fragment><span>{line}</span>{' '}</Fragment>)}</p></div>
+    <div class="h-act"><a class="btn" href="/resume.pdf">이력서 PDF</a><a class="mail" href={`mailto:${person.email}`}>{person.email}</a></div>
+    <div class="h-solo">
+      <h2>{solo.title}</h2>
+      <ul>
+        {solo.works.map((work) => (
+          <li><a href={`#${work.id}`}><b>{work.title}</b></a><span>{work.how}</span><strong>{work.result}</strong> <small>{work.env}</small></li>
+        ))}
+      </ul>
+    </div>
+    <div class="h-now"><p><b>지금은 {person.company} {person.position}</b>{person.now}</p></div>
+  </header>
+  <main id="main" class="wrap">
+    {cases.map((item) => <CaseSection item={item} />)}
+    <section class="case" id="lead">
+      <h2>{lead.title}</h2>
+      <p class="role"><b>{lead.when}</b></p>
+      <p class="lead">{lead.text}</p>
+      <div class="paths">
+        <div><h3>전</h3><ol class="path old">{lead.before.map((step) => <li>{step}</li>)}</ol></div>
+        <div><h3>후</h3>{lead.after.map((path, i) => <ol class:list={['path', i === 0 ? 'pa' : 'pb']}>{path.map((step) => <li>{step}</li>)}</ol>)}</div>
+      </div>
+      <div class="two"><p>{lead.result}</p><p>{lead.limit}</p></div>
+      <p class="all-works"><a class="btn line" href="/portfolio/">전체 사례와 그 밖의 작업</a></p>
+    </section>
+    <section class="case" id="career">
+      <h2>경력</h2>
+      <ul class="jobs">
+        {resume.jobs.map((job) => <li><span class="when">{job.when}</span><span><b>{job.company}</b>{job.title}</span><span>{job.brief}</span></li>)}
+      </ul>
+      <div class="paper">
+        <div>
+          <h3>두 쪽 이력서</h3>
+          <p>같은 내용을 A4 두 쪽으로 정리했습니다. 글자를 선택하고 검색할 수 있습니다. 이 화면을 인쇄해도 이력서가 나옵니다.</p>
+          <div class="btns"><a class="btn" href="/resume.pdf">PDF 열기</a><button class="btn line" type="button" onclick="print()">바로 인쇄</button></div>
+        </div>
+        <div class="sheets">
+          {[1, 2].map((page) => (
+            <a href={`/resume.pdf#page=${page}`}><img src={`/resume-${page}.webp`} width="910" height="1287" loading="lazy" alt={`이력서 PDF ${page}쪽 미리 보기`} /></a>
+          ))}
+        </div>
+      </div>
+      <div class="blk">
+        <h3>공개 활동</h3>
+        <ul class="pub">
+          {activities.map((item) => <li><b>{item.kind}</b>{item.url ? <a href={item.url}>{item.text}</a> : <span>{item.text}</span>}</li>)}
+        </ul>
+      </div>
+    </section>
+  </main>
+  <script is:inline>
+    // 첫 그리기 전에 접어야 휴대폰에서 화면이 밀리지 않는다.
+    (() => {
+      const phone = matchMedia('(max-width: 760px)');
+      const fold = () => document.querySelectorAll('.more').forEach((more) => (more.open = !phone.matches));
+      fold();
+      phone.addEventListener('change', () => phone.matches || fold());
+    })();
+  </script>
+  <div class="print" slot="print"><Resume /></div>
+</Page>

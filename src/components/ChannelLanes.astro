@@ -1,0 +1,62 @@
+<div class="ln" data-lane>
+  <div class="ln-opt">
+    <fieldset>
+      <legend>저장 줄</legend>
+      <label><input type="radio" name="ln-split" value="one" checked /><span>한 줄</span></label><label><input type="radio" name="ln-split" value="many" /><span>채널별 줄</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>메시지가 오는 모양</legend>
+      <label><input type="radio" name="ln-hot" value="even" checked /><span>고르게</span></label><label><input type="radio" name="ln-hot" value="hot" /><span>한 채널에 몰림</span></label>
+    </fieldset>
+  </div>
+  <div class="ln-box">
+    <div class="ln-rows" aria-hidden="true"><i>1줄</i><i>2줄</i><i>3줄</i></div>
+    <ol class="ln-stage" aria-label="메시지 12개가 저장되는 순서"></ol>
+  </div>
+  <p class="ln-axis" aria-hidden="true"><span>먼저 저장</span><span>나중에 저장</span></p>
+  <p class="ln-say" role="status"></p>
+  <p class="ln-note">메시지 12개와 채널 3개로 만든 예시입니다. 한 줄이 한 번에 하나씩 저장한다고 보았으며, 실제 지연 시간이나 노드 수가 아닙니다.</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-lane]')!;
+  const stage = root.querySelector('.ln-stage')!;
+  const arrivals = { even: [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2], hot: [0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0] };
+  const channels = ['가', '나', '다'];
+  const cells = arrivals.even.map(() => {
+    const cell = document.createElement('li');
+    cell.append(document.createElement('b'));
+    stage.append(cell);
+    return cell;
+  });
+  const option = (name: string) => root.querySelector<HTMLInputElement>(`[name=${name}]:checked`)!.value;
+
+  function draw() {
+    const split = option('ln-split') === 'many';
+    const hot = option('ln-hot') === 'hot';
+    const lengths = [0, 0, 0];
+    const sequence = [0, 0, 0];
+    arrivals[hot ? 'hot' : 'even'].forEach((channel, i) => {
+      const row = split ? channel : 0;
+      const column = lengths[row]++;
+      const order = ++sequence[channel];
+      const cell = cells[i];
+      cell.dataset.c = String(channel);
+      cell.firstChild!.textContent = channels[channel] + order;
+      cell.setAttribute('aria-label', `${channels[channel]} 채널 ${order}번째 메시지, ${split ? `${row + 1}번 줄에서 ` : ''}${column + 1}번째로 저장`);
+      cell.style.setProperty('--c', String(column));
+      cell.style.setProperty('--r', String(row));
+    });
+    const last = Math.max(...lengths);
+    root.dataset.split = String(split);
+    root.querySelector('.ln-say')!.textContent = split
+      ? hot
+        ? `줄을 나눠도 한 채널에 몰리면 그 줄은 여전히 깁니다. ${last}번째에야 끝납니다. 순서를 지키는 대신 남는 한계입니다. 나와 다 채널은 기다리지 않습니다.`
+        : `줄을 나누면 ${last}번째에 모두 저장됩니다. 채널마다 1, 2, 3, 4 순서도 그대로입니다.`
+      : hot
+        ? '한 줄이면 가 채널이 몰리는 동안 나와 다 채널도 함께 기다립니다. 12번째에야 모두 저장됩니다.'
+        : '한 줄이면 앞 메시지가 끝나야 다음이 저장됩니다. 12번째에야 모두 저장됩니다.';
+  }
+  root.addEventListener('change', draw);
+  draw();
+</script>

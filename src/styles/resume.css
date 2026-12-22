@@ -1,0 +1,130 @@
+@page  {
+  size: A4;
+  margin: 14mm 15mm 13mm;
+}
+.rs {
+  color: #1d1418;
+  font-size: 10.4pt;
+  line-height: 1.58;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-weight: 430;
+}
+.rs * {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+.rs h1 {
+  font-size: 25pt;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  display: inline;
+}
+.rs-role {
+  display: inline;
+  font-size: 12.5pt;
+  font-weight: 700;
+  margin-left: 8pt !important;
+}
+.rs-contact {
+  margin-top: 4pt !important;
+  font-size: 9pt;
+}
+.rs a {
+  color: inherit;
+  text-underline-offset: 2pt;
+  text-decoration-thickness: .5pt;
+}
+.rs-sum {
+  margin-top: 9pt !important;
+  font-size: 11.2pt;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.rs-points {
+  margin-top: 6pt !important;
+}
+.rs-points div {
+  display: flex;
+  gap: 10pt;
+  padding: 2.2pt 0;
+  border-top: .5pt solid #cfc6ca;
+}
+.rs-points div:last-child {
+  border-bottom: .5pt solid #cfc6ca;
+}
+.rs-points dt {
+  width: 62pt;
+  font-weight: 750;
+  flex: none;
+}
+.rs h2 {
+  font-size: 11.5pt;
+  font-weight: 800;
+  margin: 14pt 0 3pt !important;
+  break-after: avoid;
+}
+.rs-job {
+  margin-top: 10pt !important;
+}
+.rs-job h3 {
+  font-size: 11.5pt;
+  font-weight: 800;
+  break-after: avoid;
+}
+.rs-job h3 span {
+  font-weight: 600;
+  font-size: 10pt;
+  margin-left: 4pt;
+}
+.rs-when {
+  color: #5b4d53;
+  font-size: 9pt;
+  break-after: avoid;
+}
+.rs-work {
+  margin-top: 7pt !important;
+  break-inside: avoid;
+}
+.rs-work h4 {
+  font-size: 10.8pt;
+  font-weight: 750;
+}
+.rs-work h4 span {
+  font-weight: 430;
+  color: #5b4d53;
+  font-size: 9pt;
+  margin-left: 4pt;
+}
+.rs-work dl div {
+  display: flex;
+  gap: 7pt;
+}
+.rs-work dt {
+  flex: none;
+  width: 29pt;
+  color: #5b4d53;
+}
+.rs ul {
+  list-style: none;
+  margin-top: 5pt !important;
+}
+.rs li {
+  padding-left: 8pt;
+  text-indent: -8pt;
+}
+.rs li:before {
+  content: "· ";
+}
+.rs-tail {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 18pt;
+  break-inside: avoid;
+}
+.rs-tail b {
+  font-weight: 700;
+  margin-right: 4pt;
+}

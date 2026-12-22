@@ -47,7 +47,6 @@ ops/
 
 # screenshots (regenerable)
 *.png
-!public/og-image.png
 
 # temporary work files
 .ai-detection-review.md

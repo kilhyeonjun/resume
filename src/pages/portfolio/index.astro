@@ -1,9 +1,70 @@
 ---
-import PortfolioTemplate from '../../components/templates/PortfolioTemplate.astro';
-import rawPortfolioData from '../../data/portfolio.json';
-import { portfolioDataSchema } from '../../types/portfolio';
+import Planes from '../../components/Planes.astro';
+import { content } from '../../content';
+import Page from '../../layouts/Page.astro';
 
-const portfolioData = portfolioDataSchema.parse(rawPortfolioData);
-const { projects, labels } = portfolioData;
+const { person, cases, lead, resume, others } = content;
+const steps = ['문제', '한 일', '결과'];
+// 대표 사례와 이어진 일은 위에서 이미 보여 준다.
+const companyWorks = resume.jobs.flatMap((job) => [
+  ...job.works.filter((work) => !('caseId' in work)).map((work) => ({ job, title: work.title, text: work.rows.map((row) => (steps.includes(row.label) ? row.text : `${row.label}: ${row.text}`)).join(' '), link: null })),
+  ...job.more.map((item) => ({ job, title: '', text: item.text, link: item.link })),
+]);
+const tabs = [
+  { href: '/', label: '소개' },
+  { href: '#cases', label: '대표 사례' },
+  { href: '#company', label: '회사에서 한 일' },
+  { href: '#others', label: '그 밖의 작업' },
+  { href: '#contact', label: '연락' },
+];
 ---
-<PortfolioTemplate lang="ko" projects={projects} labels={labels.ko} />
+
+<Page
+  title={`전체 사례 · ${person.name}`}
+  description={`${person.role} ${person.name}이 회사에서 맡은 대표 사례와 공개한 개인 작업을 모았습니다.`}
+  tabs={tabs}
+>
+  <Planes title="전체 사례">
+    <p slot="a" class="pl-lead"><a href="#cases">회사에서 맡은 일</a>은 무엇을 정했고 무엇이 남았는지까지 적었습니다.</p>
+    <p slot="b" class="pl-lead"><a href="#others">개인 작업</a>은 혼자 만들었습니다. 대부분 코드나 화면을 직접 열어 볼 수 있습니다.</p>
+  </Planes>
+  <main id="main" class="wrap">
+    <section class="case" id="cases">
+      <h2>대표 사례</h2>
+      <ul class="works">
+        {cases.map((item) => (
+          <li>
+            <div><h3><a href={`/#${item.id}`}>{item.title}</a></h3><p>{item.role}</p></div>
+            <p class="out"><strong>{item.result}</strong><span>{item.metric}</span><span>{item.env}</span></p>
+          </li>
+        ))}
+        <li>
+          <div><h3><a href="/#lead">{lead.title}</a></h3><p>{lead.text}</p></div>
+          <p class="out"><strong>{lead.when}</strong><span>{lead.result}</span></p>
+        </li>
+      </ul>
+    </section>
+    <section class="case" id="company">
+      <h2>회사에서 한 일</h2>
+      <ul class="notes">
+        {companyWorks.map((work) => (
+          <li>
+            <span>{work.job.company}</span>
+            <div>{work.title && <h3>{work.title}</h3>}<p>{work.text}{work.link && <Fragment>{' '}<a href={work.link.url}>{work.link.label}</a></Fragment>}</p></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="case" id="others">
+      <h2>그 밖의 작업</h2>
+      <ul class="works">
+        {others.map((work) => (
+          <li>
+            <div><h3><a href={`/portfolio/${work.slug}/`}>{work.title}</a></h3><p>{work.summary}</p></div>
+            <p class="out"><strong>{work.name}</strong>{work.links.map((link) => <a href={link.url}>{link.label}</a>)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Page>

@@ -1,0 +1,43 @@
+---
+import { cases, content } from '../content';
+import { panel } from '../figures/draw.mjs';
+import Bars from './Bars.astro';
+import Cells from './Cells.astro';
+
+const tones = [['before', '전', '막힌 구조'], ['after', '후', '고친 구조']] as const;
+---
+
+<section class="mx" aria-label={content.featured.title}>
+  <div class="mx-h" aria-hidden="true">
+    <span>{content.featured.title}</span>
+    {tones.map(([tone, tag, name]) => <span class={tone}><span class="tg">{tag}</span>{name}</span>)}
+    <span>잰 차이</span>
+  </div>
+  {cases.map(({ id, home, figure, bars, metric }) => (
+    <div class="mx-r">
+      <div class="mx-c">
+        <h2><a href={`#${id}`}>{home.title}</a></h2>
+        <strong>{home.result}</strong>
+        <small>{home.env}</small>
+      </div>
+      {tones.map(([tone, tag, name]) => (
+        <div class={tone} role="img" aria-label={`${tag}: ${figure[tone].title}`}>
+          <p class="lb"><span class="tg">{tag}</span>{name}</p>
+          <Fragment set:html={panel(figure, tone, 'row', 'd') + panel(figure, tone, 'stack', 'm')} />
+        </div>
+      ))}
+      <div class="mx-m">
+        {home.outcomes ? (
+          <>
+            <div class="oc">{home.outcomes.map((item) => <p class:list={{ on: item.changed }}><span>{item.when}</span><b>{item.then}</b></p>)}</div>
+            <p class="note">{home.measure}</p>
+          </>
+        ) : id === 'agg' ? (
+          <><Cells value={metric!.value} /><p class="note">{home.measure}</p></>
+        ) : (
+          <Bars rows={bars!.rows.map((row, i) => ({ ...row, label: i ? '후' : '전' }))} note={home.measure} />
+        )}
+      </div>
+    </div>
+  ))}
+</section>

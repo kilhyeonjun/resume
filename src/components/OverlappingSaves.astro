@@ -10,7 +10,7 @@ const fields = [
 ---
 
 <div class="sd" id="demo" data-demo>
-  <div class="sd-opt">
+  <div class="opt">
     <fieldset>
       <legend>두 사람이 고치는 칸</legend>
       <label><input type="radio" name="sd-cell" value="diff" checked /><span>서로 다른 칸</span></label><label><input type="radio" name="sd-cell" value="same" /><span>같은 칸</span></label>
@@ -22,7 +22,7 @@ const fields = [
   </div>
   <div class="sd-stage">
     {editors.map((editor) => (
-      <section class={`sd-ed sd-${editor.id}`} aria-label={`${editor.name}의 화면`}>
+      <section aria-label={`${editor.name}의 화면`}>
         <h4>{editor.name}의 화면</h4>
         <p class="sd-ver" data-ver={editor.id}>1번째 저장본을 읽음</p>
         <div class="sd-cells">
@@ -30,7 +30,7 @@ const fields = [
             <label><span>{field.label}</span><input inputmode="numeric" maxlength="6" data-ed={editor.id} data-f={field.id} value={editor.values[field.id]} /></label>
           ))}
         </div>
-        <button type="button" data-save={editor.id}>{editor.name} 저장</button><button type="button" class="sd-re" data-reload={editor.id} hidden>최신 값 다시 읽기</button>
+        <button type="button" data-save={editor.id}>{editor.name} 저장</button><button type="button" data-reload={editor.id} hidden>최신 값 다시 읽기</button>
       </section>
     ))}
     <section class="sd-srv" aria-label="서버에 저장된 값">
@@ -39,22 +39,11 @@ const fields = [
       <div class="sd-cells">
         {fields.map((field) => <p data-srv={field.id}><span>{field.label}</span><output>{field.saved}</output><s></s></p>)}
       </div>
-      <div class="sd-go"><button type="button" class="sd-run">겹쳐 저장해 보기</button><button type="button" class="sd-reset">처음으로</button></div>
+      <button type="button" class="sd-run">겹쳐 저장해 보기</button><button type="button" class="sd-reset">처음으로</button>
     </section>
   </div>
   <p class="sd-say" role="status" data-kind="idle">두 사람이 같은 문서를 읽고 각자 한 칸씩 고친 상태입니다. 저장하면 어떻게 될까요?</p>
-  <p class="sd-note">구조를 재현한 예시입니다. 아이템 값은 지어낸 것이고, 실제 회사 화면이나 코드가 아닙니다. 칸의 값은 직접 바꿀 수 있습니다.</p>
-</div>
-<div class="blk">
-  <table class="truth">
-    <caption>저장 방식마다 남는 것</caption>
-    <thead><tr><td></td><th scope="col">서로 다른 칸</th><th scope="col">같은 칸</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">문서 전체</th><td>먼저 저장한 수정이 사라짐</td><td>먼저 저장한 수정이 사라짐</td></tr>
-      <tr><th scope="row">바꾼 칸만</th><td>둘 다 남음</td><td>먼저 저장한 수정이 사라짐</td></tr>
-      <tr><th scope="row">바꾼 칸 + 변경 시각 확인</th><td>충돌을 알림, 다시 읽고 저장</td><td>충돌을 알림, 다시 읽고 저장</td></tr>
-    </tbody>
-  </table>
+  <p class="note">구조를 재현한 예시입니다. 아이템 값은 지어낸 것이고, 실제 회사 화면이나 코드가 아닙니다. 칸의 값은 직접 바꿀 수 있습니다.</p>
 </div>
 
 <script>

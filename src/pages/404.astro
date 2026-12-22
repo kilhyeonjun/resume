@@ -1,12 +1,11 @@
 ---
-import Planes from '../components/Planes.astro';
 import Page from '../layouts/Page.astro';
 ---
 
 <Page title="없는 주소입니다" description="찾는 화면이 없거나 주소가 바뀌었습니다." noindex>
-  <Planes title="없는 주소">
-    <p slot="a" class="pl-lead">찾는 화면이 없거나 주소가 바뀌었습니다.</p>
-    <p slot="b" class="pl-links"><a class="btn" href="/">첫 화면</a><a class="btn line" href="/portfolio/">전체 사례</a></p>
-  </Planes>
-  <main id="main"></main>
+  <div class="page-h">
+    <h1>없는 주소</h1>
+    <p>찾는 화면이 없거나 주소가 바뀌었습니다.</p>
+    <p class="acts"><a class="btn" href="/">첫 화면</a><a class="btn line" href="/portfolio/">전체 사례</a></p>
+  </div>
 </Page>

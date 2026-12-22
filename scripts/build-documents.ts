@@ -36,7 +36,7 @@ async function openHome(): Promise<Page> {
   await page.goto(home, { waitUntil: 'load' });
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return (await document.fonts.load('700 16px "Asta Sans KH"', '길')).length > 0;
+    return (await document.fonts.load('700 16px "Wanted KH"', '길')).length > 0;
   });
   if (!loaded) throw new Error('화면 글꼴을 불러오지 못했습니다.');
   return page;
@@ -85,16 +85,19 @@ async function makePreviews(pdf: Uint8Array): Promise<void> {
 async function makeShareImage(): Promise<void> {
   const page = await openHome();
   await page.setViewport({ width: 1200, height: 630 });
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.addStyleTag({
-    content: `.site-header, .tabs, .h-act, .h-solo, .h-now, .m-only { display: none !important; }
-      .hero { grid-template: 210px 270px 150px / 200px 800px 200px !important; min-height: 0 !important; }
-      .hero .h-a { padding: 44px 0 0 56px !important; }
-      .hero .h-name { padding: 0 !important; }
-      .hero h1 { font-size: 190px !important; }
-      .hero .h-name p { font-size: 34px !important; }
-      .say { font-size: 42px !important; }
-      .say span { display: inline !important; }`,
+    content: `.site, .side, .toc-m, .intro > div:last-child, .mx-r ~ .mx-r, .case, .block, .foot { display: none !important; }
+      .shell { display: block !important; }
+      .intro { display: block !important; padding: 64px 64px 44px !important; }
+      .intro h1 { font-size: 88px !important; gap: 28px !important; }
+      .intro h1 small { font-size: 36px !important; }
+      .say { font-size: 41px !important; margin-top: 22px !important; }
+      .mx { height: 300px; }
+      .mx-h, .mx-r { padding-inline: 64px !important; grid-template-columns: 250px 1fr 1fr !important; }
+      .mx-h { display: grid !important; height: 56px !important; font-size: 20px !important; }
+      .mx svg { max-height: none !important; }
+      .mx .lb, .mx-m, .mx-h > :last-child { display: none !important; }
+      .mx-c, .mx-h > * { grid-column: auto !important; }`,
   });
   await page.screenshot({ path: join(dist, 'og-image.png') });
   await page.close();

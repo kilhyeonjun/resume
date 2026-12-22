@@ -1,58 +1,115 @@
 ---
-import type { Case } from '../content';
-import BottleneckGuess from './BottleneckGuess.astro';
+import { numbered, type Case } from '../content';
+import Bars from './Bars.astro';
+import Cells from './Cells.astro';
 import ChannelLanes from './ChannelLanes.astro';
-import FlowFigure from './FlowFigure.astro';
+import Figure from './Figure.astro';
 import OverlappingSaves from './OverlappingSaves.astro';
 
 interface Props {
   item: Case;
 }
 const { item } = Astro.props;
+const drawings = import.meta.glob<string>('../figures/*.svg', { query: '?raw', import: 'default', eager: true });
+const [, did, result] = item.short;
+// 화면에서 같은 말을 두 번 하지 않도록 이력서의 문장 가운데 여기 없는 것만 고른다.
+const paragraphs = {
+  chat: [did.text, result.text.split(/(?<=다\.) /).at(-1)!, item.why],
+  agg: [did.text],
+  sheet: [did.text, item.why],
+}[item.id]!;
 ---
 
 <section class="case" id={item.id}>
-  <div class="case-h">
-    <div>
-      {item.struck
-        ? <h2 class="fix"><span>{item.struck.before}</span> <span><del>{item.struck.wrong}</del> <ins>{item.struck.right}</ins>{item.struck.after}</span></h2>
-        : <h2>{item.title}</h2>}
-      <p class="role"><b>맡은 일</b> {item.role}</p>
+  <div class="pair">
+    <div class="pr">
+      <div class="in">
+        {item.struck
+          ? <h2>{item.struck.before} <del>{item.struck.wrong}</del> <ins>{item.struck.right}</ins>{item.struck.after}</h2>
+          : <h2>{item.title}</h2>}
+        <p class="lead">{item.situation}</p>
+        <p class="role"><b>맡은 일</b> {item.role}</p>
+        <h3>지켜야 했던 것</h3>
+        <ul class="dash">{item.musts.map((must) => <li>{must}</li>)}</ul>
+        <h3>결과</h3>
+        <p class="res"><b>{item.result}</b><span>{item.metricName}</span><span>{item.env}</span></p>
+      </div>
     </div>
-    <p class="big"><b>{item.result}</b><span>{item.metric}</span><span>{item.env}</span></p>
+    <div class="ev">
+      <div class="in">
+        <Figure data={item.figure} />
+        {item.id === 'agg' && (
+          <div class="bars"><h3>같은 시간에 복구한 양</h3><Cells value={item.metric!.value} /><p class="note">고치기 전 처리량을 한 칸으로 놓았습니다.</p></div>
+        )}
+        {item.bars && item.id !== 'agg' && <Bars {...item.bars} />}
+      </div>
+    </div>
   </div>
-  <div class="two">
-    <p class="lead">{item.situation}</p>
-    <div><h3>지켜야 했던 것</h3><ul class="musts">{item.musts.map((must) => <li>{must}</li>)}</ul></div>
+  <div class="pair">
+    <div class="pr">
+      <div class="in">
+        <h3>한 일</h3>
+        {numbered(paragraphs, item.numbered).map((parts) => (
+          <p>{parts.map((part) => (part.n ? <Fragment><span class="ph-n" data-n={part.n}>{part.text}</span><span class="co">{part.n}</span></Fragment> : part.text))}</p>
+        ))}
+      </div>
+    </div>
+    <div class="ev">
+      <div class="in">
+        {item.drawing && (
+          <div>
+            <h3>{item.drawing.title}</h3>
+            <div class="wt" role="img" aria-label={item.drawing.alt}>
+              <div class="w" set:html={drawings[`../figures/${item.id}-wide.svg`]} />
+              <div class="t" set:html={drawings[`../figures/${item.id}-tall.svg`]} />
+            </div>
+            {item.drawing.cap && <p class="note">{item.drawing.cap}</p>}
+          </div>
+        )}
+        {item.fixes && (
+          <div>
+            <h3>조회에서 고친 세 곳</h3>
+            <ul class="diff">
+              {item.fixes.map((fix, i) => (
+                <li data-n={i + 1}><span class="co">{i + 1}</span><div><p class="was"><span><span class="vh">전: </span>{fix.before}</span></p><p class="now"><span><span class="vh">후: </span>{fix.after}</span></p></div></li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {item.bars && item.id === 'agg' && <Bars {...item.bars} />}
+      </div>
+    </div>
   </div>
-  {item.flow && <FlowFigure flow={item.flow} />}
-  {item.id === 'chat' && <div class="blk band"><h3>줄을 나누면 무엇이 빨라지고, 무엇이 남을까요</h3><ChannelLanes /></div>}
-  {item.guesses && <div class="blk band"><h3>먼저 짐작하고, 측정값과 맞춰 보세요</h3><BottleneckGuess guesses={item.guesses} /></div>}
-  {item.id === 'sheet' && <div class="blk band"><h3>두 사람이 되어 겹쳐 저장해 보세요</h3><OverlappingSaves /></div>}
-  <details class="more" open>
-    <summary>검토한 방법, 대가, 다시 한다면</summary>
-    <div class="blk">
-      <table class="alts">
-        <caption>검토한 방법</caption>
-        <tbody>
-          {item.options.map((option) => (
-            <tr class:list={{ on: option.chosen }}><th scope="row">{option.name}{option.chosen && <em>선택</em>}</th><td>{option.note}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      <p class="why">{item.why}</p>
+  <div class="pair">
+    <div class="pr">
+      <div class="in">
+        {item.id === 'chat' && <><h3>한 채널에 몰리면 무엇이 남을까요</h3><p>줄과 메시지 모양을 바꿔 보면, 채널별로 나눈 뒤에도 남는 한계가 보입니다.</p></>}
+        {item.id === 'agg' && <><h3>측정으로 바꾼 가설</h3><p>{item.why}</p></>}
+        {item.id === 'sheet' && <><h3>두 사람이 되어 겹쳐 저장해 보세요</h3><p>저장하는 방식을 바꾸면 같은 상황이 어떻게 달라지는지 볼 수 있습니다.</p></>}
+      </div>
     </div>
-    {item.fixes && (
-      <table class="fixes">
-        <caption>조회에서 고친 세 곳</caption>
-        <tbody>{item.fixes.map((fix) => <tr><td><del>{fix.before}</del></td><td><ins>{fix.after}</ins></td></tr>)}</tbody>
-      </table>
-    )}
-    <div class="end four">
-      <div><h3>결과</h3><ul>{item.results.map((result) => <li>{result}</li>)}</ul></div>
-      <div><h3>감수한 것</h3><p>{item.cost}</p></div>
-      <div><h3>결과의 범위</h3><p>{item.limit}</p></div>
-      <div><h3>다시 한다면</h3><p>{item.redo}</p></div>
+    <div class="ev">
+      <div class="in">
+        {item.id === 'chat' && <ChannelLanes />}
+        {item.id === 'sheet' && <OverlappingSaves />}
+        <div>
+          <h3>검토한 방법</h3>
+          <table class="alts">
+            <tbody>
+              {item.options.map((option) => (
+                <tr class:list={{ on: option.chosen }}><th scope="row">{option.name}{option.chosen && <em>선택</em>}</th><td>{option.note}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
-  </details>
+  </div>
+  <div class="four">
+    <div><h3>결과</h3><ul class="dash">{item.results.map((line) => <li>{line}</li>)}</ul></div>
+    <div><h3>감수한 것</h3><p>{item.cost}</p></div>
+    <div><h3>결과의 범위</h3><p>{item.limit}</p></div>
+    <div><h3>다시 한다면</h3><p>{item.redo}</p></div>
+  </div>
+  <p class="more">같은 주제로 쓴 글: {item.posts.map((post, i) => <Fragment>{i > 0 && <span class="cm">, </span>}<a href={post.url}>{post.label}</a></Fragment>)}</p>
 </section>

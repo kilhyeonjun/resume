@@ -1,26 +1,36 @@
 ---
-import Planes from '../../components/Planes.astro';
+import Bars from '../../components/Bars.astro';
+import Figure from '../../components/Figure.astro';
+import Flow from '../../components/Flow.astro';
 import { cases, content, lead } from '../../content';
+import { panel } from '../../figures/draw.mjs';
 import Page from '../../layouts/Page.astro';
 
-const { person, jobs, others } = content;
+const { person, jobs, others, featured } = content;
 const steps = ['문제', '한 일', '결과'];
-// 대표 사례와 이어진 일은 위에서 이미 보여 준다.
-const companyWorks = jobs.flatMap((job) =>
-  job.works
-    .filter((work) => !work.case && !work.change)
-    .map((work) => ({
-      job,
+// 대표 사례와 배포 절차는 위에서 이미 보여 준다.
+const companyWorks = jobs.flatMap((job) => job.works.filter((work) => !work.case && !work.change).map((work) => ({ ...work, company: job.company })));
+const drawn = companyWorks.filter((work) => work.figure);
+const listed = companyWorks.filter((work) => !work.figure);
+const groups = [
+  {
+    name: '회사에서 한 일',
+    rows: [
+      ...cases.map((item) => ({ href: `#c-${item.id}`, title: item.title, figure: item.figure, changed: item.home.result, proof: item.home.env })),
+      { href: `#c-${lead.id}`, title: lead.title, figure: lead.figure, ...lead.row },
+      ...drawn.map((work) => ({ href: `#c-${work.id}`, title: work.title!, figure: work.figure!, ...work.row! })),
+    ],
+  },
+  {
+    name: '개인 작업',
+    rows: others.map((work) => ({
+      href: `#${work.slug}`,
       title: work.title,
-      text: work.line ?? work.short?.map((row) => (!row.label || steps.includes(row.label) ? row.text : `${row.label}: ${row.text}`)).join(' '),
-      link: work.link,
+      figure: work.figure,
+      changed: work.name,
+      proof: work.links.map((link) => link.label).join(', ') || '공개 코드 없음',
     })),
-);
-const tabs = [
-  { href: '#cases', label: '대표 사례' },
-  { href: '#company', label: '회사에서 한 일' },
-  { href: '#others', label: '그 밖의 작업' },
-  { href: '#contact', label: '연락' },
+  },
 ];
 ---
 
@@ -28,49 +38,126 @@ const tabs = [
   title={`전체 사례 · ${person.name}`}
   description={`${person.role} ${person.name}이 회사에서 맡은 대표 사례와 공개한 개인 작업을 모았습니다.`}
   current="portfolio"
-  tabs={tabs}
 >
-  <Planes title="전체 사례">
-    <p slot="a" class="pl-lead"><a href="#cases">회사에서 맡은 일</a>은 무엇을 정했고 무엇이 남았는지까지 적었습니다.</p>
-    <p slot="b" class="pl-lead"><a href="#others">개인 작업</a>은 혼자 만들었습니다. 대부분 코드나 화면을 직접 열어 볼 수 있습니다.</p>
-  </Planes>
-  <main id="main" class="wrap">
-    <section class="case" id="cases">
-      <h2>대표 사례</h2>
-      <ul class="works">
-        {cases.map((item) => (
-          <li>
-            <div><h3><a href={`/#${item.id}`}>{item.title}</a></h3><p>{item.role}</p></div>
-            <p class="out"><strong>{item.result}</strong><span>{item.metric}</span><span>{item.env}</span></p>
-          </li>
-        ))}
-        <li>
-          <div><h3><a href="/#lead">{lead.title}</a></h3><p>{lead.text}</p></div>
-          <p class="out"><strong>{lead.when}</strong><span>{lead.result}</span></p>
-        </li>
-      </ul>
-    </section>
-    <section class="case" id="company">
-      <h2>회사에서 한 일</h2>
-      <ul class="notes">
-        {companyWorks.map((work) => (
-          <li>
-            <span>{work.job.company}</span>
-            <div>{work.title && <h3>{work.title}</h3>}<p>{work.text}{work.link && <Fragment>{' '}<a href={work.link.url}>{work.link.label}</a></Fragment>}</p></div>
-          </li>
-        ))}
-      </ul>
-    </section>
-    <section class="case" id="others">
-      <h2>그 밖의 작업</h2>
-      <ul class="works">
-        {others.map((work) => (
-          <li>
-            <div><h3><a href={`/portfolio/${work.slug}/`}>{work.title}</a></h3><p>{work.summary}</p></div>
-            <p class="out"><strong>{work.name}</strong>{work.links.map((link) => <a href={link.url}>{link.label}</a>)}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  </main>
+  <div id="top"></div>
+  <div class="page-h">
+    <h1>전체 사례</h1>
+    <p>회사에서 맡은 일은 무엇을 정했고 무엇이 남았는지까지 적었습니다. 개인 작업은 혼자 만들었습니다. 대부분 코드나 화면을 직접 열어 볼 수 있습니다.</p>
+  </div>
+  <div class="idx">
+    <table>
+      <thead><tr><th scope="col">사례</th><th scope="col">구조가 바뀐 모양</th><th scope="col">바뀐 것</th><th scope="col">근거</th></tr></thead>
+      {groups.map((group) => (
+        <tbody>
+          <tr class="grp-h"><th colspan="4" scope="colgroup">{group.name}</th></tr>
+          {group.rows.map((row) => (
+            <tr>
+              <th scope="row"><a href={row.href}>{row.title}</a></th>
+              <td><span class="th" aria-hidden="true"><Fragment set:html={panel(row.figure, 'before', 'thumb')} /><i></i><Fragment set:html={panel(row.figure, 'after', 'thumb')} /></span></td>
+              <td>{row.changed}</td>
+              <td>{row.proof}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  </div>
+  <section class="block" id="cases">
+    <div class="wrap"><h2>{featured.title}</h2></div>
+    {cases.map((item) => (
+      <div class="pair" id={`c-${item.id}`}>
+        <div class="pr">
+          <div class="in">
+            <h3>{item.title}</h3>
+            <p class="role">{item.home.how}</p>
+            <p class="res"><b>{item.result}</b><span>{item.metricName}</span><span>{item.env}</span></p>
+            <p>{item.situation}</p>
+            <p><a class="ta" href={`/#${item.id}`}>판단과 대가까지 보기</a></p>
+          </div>
+        </div>
+        <div class="ev"><div class="in"><Figure data={item.figure} />{item.bars && <Bars {...item.bars} />}</div></div>
+      </div>
+    ))}
+    <div class="pair" id={`c-${lead.id}`}>
+      <div class="pr">
+        <div class="in">
+          <h3>{lead.title}</h3>
+          <p class="role">{lead.when}</p>
+          <p>{lead.result}</p>
+          <p><a class="ta" href="/#lead">결정과 남은 일 보기</a></p>
+        </div>
+      </div>
+      <div class="ev"><div class="in"><Figure data={lead.figure} /></div></div>
+    </div>
+  </section>
+  <section class="block" id="company">
+    <div class="wrap"><h2>회사에서 한 일</h2></div>
+    {drawn.map((work) => (
+      <div class="pair" id={`c-${work.id}`}>
+        <div class="pr">
+          <div class="in">
+            <h3>{work.title}</h3>
+            <p class="role">{work.company}, {work.role}</p>
+            {work.short!.map((row) => <p>{row.text}</p>)}
+          </div>
+        </div>
+        <div class="ev"><div class="in"><Figure data={work.figure!} /></div></div>
+      </div>
+    ))}
+    <div class="wrap">
+      <table class="labels">
+        <thead><tr><th scope="col">회사</th><th scope="col">한 일</th></tr></thead>
+        <tbody>
+          {listed.map((work) => (
+            <tr>
+              <th scope="row">{work.company}</th>
+              <td>
+                {work.title && <b>{work.title}</b>}
+                {work.short?.map((row) => <p>{!row.label || steps.includes(row.label) ? row.text : `${row.label}: ${row.text}`}</p>)}
+                {work.line}{work.link && <Fragment>{' '}<a href={work.link.url}>{work.link.label}</a></Fragment>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="block" id="others">
+    <div class="wrap"><h2>그 밖의 작업</h2></div>
+    {others.map((work) => (
+      <article class="pair other" id={work.slug}>
+        <div class="pr">
+          <div class="in">
+            <h3>{work.title}</h3>
+            <p class="role"><b>{work.name}</b> {work.role}</p>
+            <p>{work.summary}</p>
+            <h4>문제</h4>
+            <p>{work.situation}</p>
+            <h4>고른 방법</h4>
+            <ul class="dash">{work.choices.map((choice) => <li>{choice}</li>)}</ul>
+            <h4>확인한 것</h4>
+            <p>{work.checked}</p>
+            <h4>남은 한계</h4>
+            <p>{work.limit}</p>
+          </div>
+        </div>
+        <div class="ev">
+          <div class="in">
+            <Figure data={work.figure} />
+            {work.flow && <Flow flow={work.flow} />}
+            {work.shots && (
+              <div class="shots">
+                {work.shots.map((shot) => <figure><img src={shot.src} width="780" height="1400" loading="lazy" alt={shot.alt} /><figcaption>{shot.text}</figcaption></figure>)}
+              </div>
+            )}
+            <div class="made">
+              <h4>쓴 기술</h4>
+              <p>{work.stack}</p>
+              {work.links.length > 0 && <p class="links">{work.links.map((link) => <a href={link.url}>{link.label}</a>)}</p>}
+            </div>
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
 </Page>

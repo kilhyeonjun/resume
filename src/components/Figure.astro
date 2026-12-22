@@ -1,0 +1,20 @@
+---
+import type { Graph } from '../content';
+import { panel } from '../figures/draw.mjs';
+
+interface Props {
+  data: Graph;
+}
+const { data } = Astro.props;
+const tones = [['before', '전'], ['after', '후']] as const;
+---
+
+<div class="fig" role="img" aria-label={data.alt}>
+  {tones.map(([tone, label]) => (
+    <div class={tone}>
+      <p class="ph"><span class="tg">{label}</span><span>{data[tone].title}</span></p>
+      <Fragment set:html={panel(data, tone, 'case')} />
+    </div>
+  ))}
+</div>
+{data.cap && <p class="note">{data.cap}</p>}

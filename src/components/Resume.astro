@@ -1,17 +1,13 @@
 ---
 import { content, points } from '../content';
+import PrintHeader from './PrintHeader.astro';
 const { person, summary, jobs, skills, education, certificates, activities } = content;
-const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
+// PDF는 만드는 서버의 주소를 따라가므로 공개 주소를 그대로 적는다.
+const detail = (id: string) => new URL(`/career/#${id}`, Astro.site).href;
 ---
 
 <article class="rs">
-  <header>
-    <h1>{person.name}</h1>
-    <p class="rs-role">{person.role} · {person.years}</p>
-    <p class="rs-contact">
-      {person.location} · <a href={`mailto:${person.email}`}>{person.email}</a>{person.links.map((link) => <Fragment>{' · '}<a href={link.url}>{bare(link.url)}</a></Fragment>)}
-    </p>
-  </header>
+  <PrintHeader>{person.years}</PrintHeader>
   <p class="rs-sum">{summary}</p>
   <dl class="rs-points">
     {points.map((point) => <div><dt>{point.label}</dt><dd>{point.text}</dd></div>)}
@@ -27,14 +23,14 @@ const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '');
         <p class="rs-about">{job.note && `${job.note} · `}{job.business}</p>
         {job.works.map((work) => work.short && (
           <div class="rs-work">
-            <h4>{work.title}{work.role && <Fragment>{' '}<span>{work.role}</span></Fragment>}</h4>
+            <h4><a href={detail(work.id)}>{work.title}</a>{work.role && <Fragment>{' '}<span>{work.role}</span></Fragment>}</h4>
             <dl class:list={{ wide: work.short.some((row) => row.label && row.label.length > 4) }}>
               {work.short.map((row) => <div>{row.label && <dt>{row.label}</dt>}<dd>{row.text}</dd></div>)}
             </dl>
           </div>
         ))}
         {lines.length > 0 && (
-          <ul>{lines.map((work) => <li>{work.line}{work.link && <Fragment>{' '}<a href={work.link.url}>{work.link.label}</a></Fragment>}</li>)}</ul>
+          <ul>{lines.map((work) => <li>{work.line}{work.link && <Fragment>{' '}<a href={work.link.url}>{work.link.label}</a></Fragment>}{' '}<a href={detail(work.id)}>자세히</a></li>)}</ul>
         )}
       </section>
     );

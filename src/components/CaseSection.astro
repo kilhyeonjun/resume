@@ -4,6 +4,7 @@ import Bars from './Bars.astro';
 import Cells from './Cells.astro';
 import ChannelLanes from './ChannelLanes.astro';
 import Figure from './Figure.astro';
+import Options from './Options.astro';
 import OverlappingSaves from './OverlappingSaves.astro';
 
 interface Props {
@@ -28,7 +29,7 @@ const paragraphs = {
           ? <h2>{item.struck.before} <del>{item.struck.wrong}</del> <ins>{item.struck.right}</ins>{item.struck.after}</h2>
           : <h2>{item.title}</h2>}
         <p class="lead">{item.situation}</p>
-        <p class="role"><b>맡은 일</b> {item.role}</p>
+        <p class="role"><b>맡은 일</b> {item.role} <a href={`/career/#${item.id}`}>경력기술서에서 보기</a></p>
         <h3>지켜야 했던 것</h3>
         <ul class="dash">{item.musts.map((must) => <li>{must}</li>)}</ul>
         <h3>결과</h3>
@@ -94,13 +95,7 @@ const paragraphs = {
         {item.id === 'sheet' && <OverlappingSaves />}
         <div>
           <h3>검토한 방법</h3>
-          <table class="alts">
-            <tbody>
-              {item.options.map((option) => (
-                <tr class:list={{ on: option.chosen }}><th scope="row">{option.name}{option.chosen && <em>선택</em>}</th><td>{option.note}</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <Options options={item.options} />
         </div>
       </div>
     </div>
@@ -111,5 +106,21 @@ const paragraphs = {
     <div><h3>결과의 범위</h3><p>{item.limit}</p></div>
     <div><h3>다시 한다면</h3><p>{item.redo}</p></div>
   </div>
-  <p class="more">같은 주제로 쓴 글: {item.posts.map((post, i) => <Fragment>{i > 0 && <span class="cm">, </span>}<a href={post.url}>{post.label}</a></Fragment>)}</p>
+  {item.posts.length > 0 && (
+    <p class="more">같은 주제로 쓴 글: {item.posts.map((post, i) => <Fragment>{i > 0 && <span class="cm">, </span>}<a href={post.url}>{post.label}</a></Fragment>)}</p>
+  )}
 </section>
+
+<script>
+  // 문장의 번호에 마우스를 올리면 그림에서 그 부분만 남긴다.
+  for (const phrase of document.querySelectorAll<HTMLElement>('.ph-n[data-n], .diff li[data-n]')) {
+    const pair = phrase.closest('.pair')!;
+    for (const type of ['pointerenter', 'pointerleave']) {
+      phrase.addEventListener(type, () => {
+        const on = type === 'pointerenter';
+        pair.classList.toggle('dimmed', on);
+        pair.querySelectorAll(`[data-n="${phrase.dataset.n}"]`).forEach((part) => part.classList.toggle('hl', on));
+      });
+    }
+  }
+</script>

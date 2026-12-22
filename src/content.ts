@@ -23,7 +23,7 @@ export interface Graph {
   before: { title: string; layers: string[][]; edges: string[][] };
   after: { title: string; layers: string[][]; edges: string[][] };
 }
-interface CaseStudy {
+export interface CaseStudy {
   figure: Graph;
   /** 목차에 쓰는 짧은 이름과 옆에 붙는 결과 */
   tab: string;
@@ -54,20 +54,32 @@ interface Row {
   changed: string;
   proof: string;
 }
+/** 대표 사례보다 짧게, 그림과 함께 포트폴리오에 싣는 글 */
 interface Change {
   figure: Graph;
   row: Row;
   title: string;
-  when: string;
   text: string;
+  options?: CaseStudy['options'];
   result: string;
+  cost?: string;
   limit: string;
+}
+/** 경력기술서에 싣는 글. 제목, 역할, 수치는 업무의 것을 쓴다. */
+interface Career {
+  when: string;
+  situation: string;
+  did: string;
+  decision?: string;
+  result: string;
+  stack?: string;
 }
 interface Work {
   /** 바꾸지 않는다. 화면 안 주소와 다른 도구가 이 이름으로 업무를 찾는다. */
   id: string;
-  title?: string;
+  title: string;
   role?: string;
+  career: Career;
   /** 공개한 수치와 잰 환경. 같은 업무의 글은 `{value}`처럼 이름으로 가져다 쓴다. */
   metric?: Record<string, string>;
   /** 이력서에 제목과 함께 싣는 글 */
@@ -79,9 +91,6 @@ interface Work {
   point?: { label: string; text: string };
   case?: CaseStudy;
   change?: Change;
-  /** 대표 사례는 아니지만 그림과 함께 보여 줄 업무 */
-  row?: Row;
-  figure?: Graph;
 }
 interface Job {
   id: string;
@@ -181,22 +190,43 @@ export const cases = pick(content.featured.works, 'case').map((item, i) => {
   const work = works.find(({ id }) => id === item.id)!;
   return { ...item, home: homes[i], metric: work.metric, bars: bars(work), short: work.short! };
 });
-export const [lead] = pick(['lead'], 'change');
 export type Case = (typeof cases)[number];
+export const changes = content.jobs.flatMap((job) =>
+  job.works.flatMap(({ id, role, change }) => (change ? [{ ...change, id, role: role ? `${job.company}, ${role}` : job.company }] : [])),
+);
 
-// 왼쪽 목차. 두 화면이 함께 쓰고, 개인 작업 이름은 포트폴리오에서만 펼친다.
+/** 경력기술서의 한 항목. 이력서와 경력기술서가 같은 이름표를 쓴다. */
+export const careerRows = ({ career }: Work) =>
+  [
+    ['상황', career.situation],
+    ['한 일', career.did],
+    ['판단', career.decision],
+    ['결과', career.result],
+    ['기술', career.stack],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
+
+// 왼쪽 목차. 세 화면이 함께 쓰고, 아래 단계는 지금 보는 화면에서만 펼친다.
 export const resumeToc = [
   { href: '/#top', label: '세 사례 비교' },
-  ...cases.map((item) => ({ href: `/#${item.id}`, label: item.tab, note: item.mark })),
-  { href: '/#lead', label: '배포 절차' },
   { href: '/#career', label: '경력' },
   { href: '/#skills', label: '기술과 학력' },
   { href: '/#pub', label: '공개 활동' },
 ];
+export const careerToc = content.jobs.map((job) => ({
+  href: `/career/#${job.id}`,
+  label: job.company,
+  note: job.works.length,
+  items: job.works.map((work) => ({ href: `/career/#${work.id}`, label: work.title })),
+}));
 export const portfolioToc = [
   { href: '/portfolio/#top', label: '전체 표' },
-  { href: '/portfolio/#cases', label: content.featured.title, note: cases.length + 1 },
-  { href: '/portfolio/#company', label: '회사에서 한 일' },
+  {
+    href: '/portfolio/#cases',
+    label: content.featured.title,
+    note: cases.length,
+    items: cases.map((item) => ({ href: `/portfolio/#${item.id}`, label: item.tab })),
+  },
+  { href: '/portfolio/#company', label: '회사에서 한 일', note: changes.length },
   {
     href: '/portfolio/#others',
     label: '그 밖의 작업',

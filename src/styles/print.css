@@ -1,4 +1,4 @@
-/* 첫 화면을 인쇄하면 화면 대신 이력서가 나온다. resume.pdf도 이 모양으로 만든다. */
+/* 첫 화면은 이력서로, 경력기술서 화면은 경력기술서로 인쇄된다. resume.pdf와 career.pdf도 이 모양으로 만든다. */
 .print {
   display: none;
 }
@@ -52,7 +52,8 @@
   font-weight: 650;
   line-height: 1.5;
 }
-.rs-points {
+.rs-points,
+.rs-note {
   margin-top: 6pt !important;
 }
 /* 제목과 설명이 더 벌어지면 PDF에서 두 단으로 읽혀 제목끼리, 설명끼리 묶인다. */
@@ -96,6 +97,16 @@
 }
 .rs-work {
   margin-top: 6pt !important;
+  break-inside: avoid;
+}
+/* 경력기술서는 길어서 업무 중간에서도 쪽을 나눈다. */
+.rs-note ~ .rs-job .rs-work {
+  break-inside: auto;
+}
+.rs-work h4 {
+  break-after: avoid;
+}
+.rs-work dl > div {
   break-inside: avoid;
 }
 .rs-work h4 {

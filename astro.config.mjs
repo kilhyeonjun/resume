@@ -3,14 +3,14 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 const moved = {
-  '/experience/gameduo': '/#career',
-  '/experience/jnpmedi': '/#career',
-  '/experience/medgo': '/#career',
-  '/experience/simplehan': '/#career',
+  '/experience/gameduo': '/career/#gameduo',
+  '/experience/jnpmedi': '/career/#jnpmedi',
+  '/experience/medgo': '/career/#medgo',
+  '/experience/simplehan': '/career/#simplehan',
   '/experience/personal': '/portfolio/#others',
-  '/portfolio/realtime-game-chat': '/#chat',
-  '/portfolio/rds-saturation-rca': '/#agg',
-  '/portfolio/shared-package-ci-platform': '/portfolio/#company',
+  '/portfolio/realtime-game-chat': '/portfolio/#chat',
+  '/portfolio/rds-saturation-rca': '/portfolio/#agg',
+  '/portfolio/shared-package-ci-platform': '/portfolio/#package',
   '/portfolio/ai-agent-control-platform': '/portfolio/#company',
   '/portfolio/daesin-logistics-bot': '/portfolio/#dispatch-ledger',
   // 개인 작업의 상세 화면은 포트폴리오 한 화면으로 합쳤다.
@@ -18,10 +18,11 @@ const moved = {
   '/portfolio/concert-reservation': '/portfolio/#concert-reservation',
   '/portfolio/dispatch-ledger': '/portfolio/#dispatch-ledger',
   '/portfolio/family-budget-demo': '/portfolio/#family-budget-demo',
-  '/portfolio/flex-work-schedule': '/portfolio/#flex-work-schedule',
+  // 지금은 싣지 않는 작업이라 개인 작업 목록으로 보낸다.
+  '/portfolio/flex-work-schedule': '/portfolio/#others',
   '/resume-print': '/resume.pdf',
   '/resume-ats': '/resume.pdf',
-  '/experience-print': '/#career',
+  '/experience-print': '/career/',
   '/portfolio-print': '/portfolio/',
 };
 

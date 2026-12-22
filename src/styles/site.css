@@ -517,6 +517,9 @@ h2 ins {
 .jobs td span {
   color: var(--sub);
 }
+.jobs .dash {
+  margin-top: 8px;
+}
 .wrap td b {
   font-weight: 600;
 }
@@ -536,6 +539,35 @@ h2 ins {
 .paper p {
   max-width: 32em;
   margin: 8px 0 18px;
+}
+
+/* 경력기술서 */
+.duty {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 12px 40px;
+  border-top: 1px solid var(--line);
+  padding-top: 26px;
+}
+.wrap > * + .duty {
+  margin-top: 32px;
+}
+.duty .role {
+  margin-top: 8px;
+}
+.duty dl {
+  max-width: 720px;
+}
+.duty dl div {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+}
+.duty dl div + div {
+  margin-top: 10px;
+}
+.duty dt {
+  color: var(--sub);
 }
 
 /* 360px 화면에서 세로 그림이 줄어도 글자가 12px 아래로 내려가지 않게 한다. */
@@ -743,6 +775,9 @@ h2 ins {
   }
 }
 @media (max-width: 760px) {
+  .duty {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .intro {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -879,6 +914,12 @@ h2 ins {
     min-width: 44px;
     min-height: 44px;
     align-items: center;
+  }
+  .jobs .dash li::before {
+    top: 21px;
+  }
+  .jobs .dash li + li {
+    margin-top: 0;
   }
   .idx {
     padding-right: 20px;

@@ -1,0 +1,57 @@
+---
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import MarkdownIt from 'markdown-it';
+import Resume from '../../../src/components/Resume.astro';
+import { content } from '../../../src/content';
+import '../../../src/styles/theme.css';
+import '../../../src/styles/print.css';
+
+type Job = typeof content.jobs[number];
+type Work = Job['works'][number];
+interface Selection {
+  summary?: string;
+  works: (string | Pick<Work, 'id' | 'short' | 'line'>)[];
+}
+
+function select({ summary, works }: Selection) {
+  const jobs: Job[] = [];
+  const points = [];
+  for (const entry of works) {
+    const { id, short, line } = typeof entry === 'string' ? { id: entry } : entry;
+    const job = content.jobs.find(job => job.works.some(work => work.id === id));
+    if (!job) throw new Error(`없는 업무 id: ${id}`);
+    const work = job.works.find(work => work.id === id)!;
+    if (work.point) points.push(work.point);
+    // 경력기술서에만 있던 업무도 고르면 빠지지 않게 한다.
+    const selected = short ? { ...work, short, line: undefined }
+      : line ? { ...work, line, short: undefined }
+      : work.short || work.line ? work : { ...work, line: `${work.title} · ${work.career.result}` };
+    const last = jobs.at(-1);
+    if (last?.id === job.id) last.works.push(selected);
+    else jobs.push({ ...job, works: [selected] });
+  }
+  return { summary, jobs, points };
+}
+
+const [kind, folder] = process.argv.slice(2);
+const resume = kind === 'resume';
+const source = await readFile(join('.jd-custom', folder, resume ? 'resume.json' : 'cover-letter.md'), 'utf8');
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'" />
+  </head>
+  <body>
+    {resume ? <Resume {...select(JSON.parse(source))} /> : <article class="rs letter" set:html={new MarkdownIt().render(source)} />}
+  </body>
+</html>
+<style is:global>
+  .letter > * + * { margin-top: 8pt; }
+  .letter ol, .letter ul { padding-left: 16pt; list-style: revert; }
+  .letter li { padding-left: 0; text-indent: 0; }
+  .letter li:before { content: none; }
+  .letter h1, .letter h3 { break-after: avoid; }
+</style>

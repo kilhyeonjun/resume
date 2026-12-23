@@ -36,6 +36,22 @@ https://career.kilpenguin.com/ 의 소스입니다. Astro로 만든 정적 사�
 
 이력서가 두 쪽이 아니거나 원고 일부가 PDF에서 빠지면 빌드가 실패합니다.
 
+## 로컬 문서
+
+Git에서 제외된 `.jd-custom/<이름>/`에 입력 파일을 둡니다. 각 명령은 같은 폴더에 PDF 하나만 만들며 공개 원고와 `dist/`는 바꾸지 않습니다.
+
+- `npm run pdf:resume -- <이름>`: `resume.json` → `resume.pdf` (최대 두 쪽)
+- `npm run pdf:letter -- <이름>`: `cover-letter.md` → `cover-letter.pdf`
+
+`resume.json`에는 업무 `id`를 인쇄할 순서대로 적습니다. 같은 회사 업무를 이어 적으면 제목을 한 번만 표시합니다. `summary`를 생략하면 공개 요약을 씁니다. 업무별로 문구를 바꿀 때만 문자열 대신 `id`와 `line` 또는 `short`를 담은 객체를 씁니다.
+
+```json
+{
+  "summary": "문제를 재현하고 개선 결과를 확인합니다.",
+  "works": ["agg", "chat", { "id": "mail", "line": "메일 전송 과정을 개선했습니다." }]
+}
+```
+
 ## 글꼴
 
 [Wanted Sans](https://github.com/wanteddev/wanted-sans)와 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)를 직접 제공합니다. 상용 한글 2,350자와 라틴 문자, 기호만 담았고 여기 없는 글자는 기기 글꼴로 나옵니다. 라이선스는 [Wanted Sans OFL](public/fonts/OFL-wantedsans.txt), [JetBrains Mono OFL](public/fonts/OFL-jetbrainsmono.txt)입니다.

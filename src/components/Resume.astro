@@ -1,7 +1,13 @@
 ---
-import { content, points } from '../content';
+import { content, points as highlights } from '../content';
 import PrintHeader from './PrintHeader.astro';
-const { person, summary, jobs, skills, education, certificates, activities } = content;
+interface Props {
+  summary?: string;
+  jobs?: typeof content.jobs;
+  points?: { label: string; text: string }[];
+}
+const { person, skills, education, certificates, activities } = content;
+const { summary = content.summary, jobs = content.jobs, points = highlights } = Astro.props;
 // PDF는 만드는 서버의 주소를 따라가므로 공개 주소를 그대로 적는다.
 const detail = (id: string) => new URL(`/career/#${id}`, Astro.site).href;
 ---
@@ -14,24 +20,30 @@ const detail = (id: string) => new URL(`/career/#${id}`, Astro.site).href;
   </dl>
   <h2>경력</h2>
   {jobs.map((job) => {
-    const lines = job.works.filter((work) => work.line);
+    // 공개 원고는 한 줄 업무를 끝에 모으고, 직접 고른 목록은 입력 순서를 따른다.
+    const ordered = Astro.props.jobs ? job.works : [...job.works.filter(w => w.short), ...job.works.filter(w => w.line)];
+    const groups: (typeof ordered)[] = [];
+    for (const work of ordered) {
+      const last = groups.at(-1);
+      if (work.line && last?.[0].line) last.push(work);
+      else groups.push([work]);
+    }
     return (
       <section class="rs-job">
         <h3>{job.company}</h3>
         <p class="rs-title">{job.title}</p>
         <p class="rs-when">{job.when}</p>
         <p class="rs-about">{job.note && `${job.note} · `}{job.business}</p>
-        {job.works.map((work) => work.short && (
+        {groups.map(([work, ...rest]) => work.short ? (
           <div class="rs-work">
             <h4><a href={detail(work.id)}>{work.title}</a>{work.role && <Fragment>{' '}<span>{work.role}</span></Fragment>}</h4>
             <dl class:list={{ wide: work.short.some((row) => row.label && row.label.length > 4) }}>
               {work.short.map((row) => <div>{row.label && <dt>{row.label}</dt>}<dd>{row.text}</dd></div>)}
             </dl>
           </div>
+        ) : (
+          <ul>{[work, ...rest].map((item) => <li>{item.line}{item.link && <Fragment>{' '}<a href={item.link.url}>{item.link.label}</a></Fragment>}{' '}<a href={detail(item.id)}>자세히</a></li>)}</ul>
         ))}
-        {lines.length > 0 && (
-          <ul>{lines.map((work) => <li>{work.line}{work.link && <Fragment>{' '}<a href={work.link.url}>{work.link.label}</a></Fragment>}{' '}<a href={detail(work.id)}>자세히</a></li>)}</ul>
-        )}
       </section>
     );
   })}

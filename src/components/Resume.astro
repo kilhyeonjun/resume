@@ -41,5 +41,5 @@ const detail = (id: string) => new URL(`/career/#${id}`, Astro.site).href;
   <p>{education}</p>
   <p>{certificates}</p>
   <h2>공개 활동</h2>
-  {activities.map((item) => <p><b>{item.kind}</b> <a href={item.url}>{item.text}</a></p>)}
+  {activities.filter((item) => !item.screenOnly).map((item) => <p><b>{item.kind}</b> <a href={item.url}>{item.text}</a></p>)}
 </article>

@@ -101,6 +101,8 @@ interface Job {
   business: string;
   brief: string;
   works: Work[];
+  /** 경력기술서에 기간과 한 줄로만 싣는 나머지 업무 */
+  more?: { when: string; text: string }[];
 }
 export interface OtherWork {
   slug: string;
@@ -118,8 +120,10 @@ export interface OtherWork {
   flow?: Flow;
   shots?: { src: string; alt: string; text: string }[];
 }
-interface Content extends Omit<typeof source, 'jobs' | 'others'> {
+interface Content extends Omit<typeof source, 'jobs' | 'others' | 'activities'> {
   jobs: Job[];
+  /** screenOnly는 두 쪽짜리 이력서 PDF에는 싣지 않는다. */
+  activities: { kind: string; text: string; url: string; screenOnly?: boolean }[];
   others: OtherWork[];
 }
 

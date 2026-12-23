@@ -19,7 +19,7 @@ const moved = {
   '/portfolio/dispatch-ledger': '/portfolio/#dispatch-ledger',
   '/portfolio/family-budget-demo': '/portfolio/#family-budget-demo',
   // 지금은 싣지 않는 작업이라 개인 작업 목록으로 보낸다.
-  '/portfolio/flex-work-schedule': '/portfolio/#others',
+  '/portfolio/flex-work-schedule': '/#pub',
   '/resume-print': '/resume.pdf',
   '/resume-ats': '/resume.pdf',
   '/experience-print': '/career/',

@@ -99,7 +99,8 @@ test('경력기술서는 화면과 PDF에 맡은 일을 모두 싣는다', async
 
 test('이력서 PDF에서 회사, 직책, 기간이 이 순서로 이어 읽힌다', async () => {
   const text = await readPDF('/resume.pdf');
-  for (const item of required) assert.ok(text.includes(squash(item)), item);
+  const screenOnly = activities.filter((item) => item.screenOnly).map((item) => item.text);
+  for (const item of required) assert.equal(text.includes(squash(item)), !screenOnly.includes(item), item);
   for (const job of jobs) assert.ok(text.includes(squash(job.company + job.title + job.when)), job.company);
 });
 

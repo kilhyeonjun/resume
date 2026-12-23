@@ -19,6 +19,12 @@ import PrintHeader from './PrintHeader.astro';
           <dl>{careerRows(work).map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
         </div>
       ))}
+      {job.more && (
+        <div class="rs-work">
+          <h4>그 밖에 맡은 일</h4>
+          <ul>{job.more.map((item) => <li>{item.text} ({item.when})</li>)}</ul>
+        </div>
+      )}
     </section>
   ))}
 </article>

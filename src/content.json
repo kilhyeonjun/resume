@@ -50,6 +50,13 @@
       "note": "파트 리더 2026.04 ~",
       "business": "모바일 게임 개발·퍼블리싱",
       "brief": "여러 게임이 함께 쓰는 채팅, 과거 집계, 시트 편집을 고쳤습니다. AI가 제안한 광고 변경은 사람이 승인해야 반영되게 했습니다.",
+      "more": [
+        { "when": "2026.04 ~", "text": "게임 고객 상담 채팅을 다른 서비스와 함께 배포하던 구조에서 떼어 내 따로 배포하게 했습니다." },
+        { "when": "2026.02 ~", "text": "게임 안 알림과 공지의 번역에서 AI 번역과 단순 변환을 나눴습니다." },
+        { "when": "2026.02 ~", "text": "게임 확률을 계산하고 검증하는 공통 코드를 만들고 통합 시험을 붙였습니다." },
+        { "when": "2025.08 ~", "text": "환경마다 달라지는 게임 자료를 맞추는 동기화 기능을 개발했습니다." },
+        { "when": "2025.06 ~ 2025.08", "text": "API 서버는 그대로 두고 오래 걸리는 마케팅 배치만 AWS Lambda로 옮겼습니다." }
+      ],
       "works": [
         {
           "id": "chat",
@@ -703,6 +710,10 @@
       "when": "2023.06 ~ 2024.08",
       "business": "임상시험 데이터 관리 서비스",
       "brief": "전자서명 알림 누락을 일으킨 데이터베이스 교착을 재현하고, 부모 행을 먼저 잠그는 방안을 제안했습니다.",
+      "more": [
+        { "when": "2024.06 ~ 2024.07", "text": "임상시험 자료 공유 서비스의 첫 버전 개발에 참여해, 올린 파일의 변환을 비동기로 처리했습니다." },
+        { "when": "2024.01 ~ 2024.02", "text": "한 사용자가 여러 조직에 속할 수 있게 계정 구조를 바꾸면서 기존 API와 호환을 유지했습니다." }
+      ],
       "works": [
         {
           "id": "deadlock",
@@ -820,6 +831,9 @@
       "when": "2022.04 ~ 2023.06",
       "business": "비대면 진료·약 배달 서비스",
       "brief": "약사 백엔드와 공통 인증 서버를 각각 Express에서 NestJS로 옮겼습니다.",
+      "more": [
+        { "when": "2022.05 ~ 2022.06", "text": "서비스마다 따로 두던 권한 확인 코드를 공통 모듈로 합쳤습니다." }
+      ],
       "works": [
         {
           "id": "migration",
@@ -866,6 +880,10 @@
       "when": "2021.07 ~ 2022.03",
       "business": "맞춤형 소프트웨어 개발",
       "brief": "수기로 관리하던 출석과 수료 업무를 QR 출석, 명단 일괄 등록, 수료증 자동 생성으로 바꿨습니다.",
+      "more": [
+        { "when": "2022.01 ~ 2022.03", "text": "산업단지 관제센터의 회의실 예약과 문자 알림 기능을 개발했습니다." },
+        { "when": "2021.09", "text": "나라별로 따로 로그인하던 회원 사이트의 통합 로그인을 개발했습니다." }
+      ],
       "works": [
         {
           "id": "attendance",
@@ -935,9 +953,39 @@
       "url": "https://github.com/anomalyco/opencode/pull/15136"
     },
     {
+      "kind": "오픈소스",
+      "text": "kiro-gateway의 도구 결과 변환 오류 수정, 병합된 PR",
+      "url": "https://github.com/jwadow/kiro-gateway/pull/23",
+      "screenOnly": true
+    },
+    {
+      "kind": "오픈소스",
+      "text": "atlassian-skills의 Jira 댓글 형식 수정, 병합된 PR",
+      "url": "https://github.com/langpingxue/atlassian-skills/pull/7",
+      "screenOnly": true
+    },
+    {
+      "kind": "오픈소스",
+      "text": "cyan의 NOT IN 조회 조건 추가, 병합된 PR",
+      "url": "https://github.com/coralblack/cyan/pull/110",
+      "screenOnly": true
+    },
+    {
       "kind": "개인 도구",
       "text": "개인 하네스: 개발 도구 실행기 공개 저장소",
       "url": "https://github.com/kilhyeonjun/harness-launcher"
+    },
+    {
+      "kind": "개인 도구",
+      "text": "근무 계획기: 근무 시간 제약을 지켜 일정을 나누는 공개 저장소",
+      "url": "https://github.com/kilhyeonjun/work-schedule-planner",
+      "screenOnly": true
+    },
+    {
+      "kind": "교육",
+      "text": "항해 플러스 백엔드 6기 수료 (2024.09 ~ 2024.11)",
+      "url": "https://github.com/hhpb-code",
+      "screenOnly": true
     }
   ],
   "others": [

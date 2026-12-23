@@ -31,6 +31,12 @@ const { person, careerNote, jobs } = content;
             <dl>{careerRows(work).map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
           </article>
         ))}
+        {job.more && (
+          <article class="duty">
+            <h3>그 밖에 맡은 일</h3>
+            <dl class="brief">{job.more.map((item) => <div><dt>{item.when}</dt><dd>{item.text}</dd></div>)}</dl>
+          </article>
+        )}
       </div>
     </section>
   ))}

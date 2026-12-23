@@ -566,6 +566,9 @@ h2 ins {
 .duty dl div + div {
   margin-top: 10px;
 }
+.duty .brief div {
+  grid-template-columns: 150px minmax(0, 1fr);
+}
 .duty dt {
   color: var(--sub);
 }
@@ -777,6 +780,10 @@ h2 ins {
 @media (max-width: 760px) {
   .duty {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .duty .brief div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
   .intro {
     grid-template-columns: 1fr;

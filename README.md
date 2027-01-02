@@ -31,10 +31,13 @@ https://career.kilpenguin.com/ 의 소스입니다. Astro로 만든 정적 사�
 | `npm ci` | 의존성 설치 |
 | `npm run dev` | 개발 서버. PDF와 미리 보기 그림은 빌드한 뒤에만 나옵니다. |
 | `npm run check` | 형식 검사 |
+| `npm run check:structure` | `src`·`scripts`의 새 의존 방향 위반을 경고합니다. PR에서도 병합을 막지 않습니다. |
 | `npm run build` | 사이트, 이력서와 경력기술서 PDF, 공유 그림 생성 |
 | `npm test` | 빌드한 뒤 주소, 링크, 필수 항목, 공개 금지 표현 검사 |
 
 이력서가 두 쪽이 아니거나 원고 일부가 PDF에서 빠지면 빌드가 실패합니다.
+
+사이트 코드는 빌드 스크립트를, 원고는 화면을, PDF 검증은 빌드 진입점을 가져오지 않습니다. 기존 위반은 `.dependency-cruiser-known-violations.json`에 기록합니다. 해결한 항목은 `npx depcruise src scripts --baseline --baseline-mode shrink-only`로만 지웁니다.
 
 ## 로컬 문서
 

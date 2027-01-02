@@ -39,6 +39,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Warn about new dependency violations
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        run: |
+          npm run --silent check:structure -- --output-type json |
+            jq -r '.summary.violations[] | select(.rule.severity == "warn") |
+              "\(.rule.name): \(.from) → \(.to)" |
+              gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A") | "::warning::" + .'
+
       - name: Type Check
         run: npm run check
 

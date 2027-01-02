@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
+    "check:structure": "depcruise src scripts --ignore-known",
     "build": "astro build && tsx scripts/build-documents.ts",
     "pdf:resume": "tsx scripts/build-documents.ts resume",
     "pdf:letter": "tsx scripts/build-documents.ts cover-letter",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
     "@types/markdown-it": "^14.2.0",
+    "dependency-cruiser": "^18.9.1",
     "markdown-it": "^15.2.0",
     "pdfjs-dist": "6.4.299",
     "puppeteer": "25.16.0",
